@@ -41,7 +41,7 @@
         {{ item.map_completion_reward }}
       </span>
     </div>
-    <div v-if="item.inscribed" class="center px-2 text-white">
+    <div v-if="item.inscribed" class="center px-2 text-center text-white">
       <div
         class="flex flex-1 flex-col"
         :class="{ 'text-red-500': !item.inscribed.searchRequirementItem }"
@@ -52,7 +52,7 @@
           }
         "
       >
-        獻祭: {{ item.inscribed.requirementItem }}
+        <span>獻祭: {{ item.inscribed.requirementItem }}</span>
         <span v-if="item.inscribed.rewardItem?.startsWith('翻倍獻祭的')" class="text-xs text-yellow-500"> 目前沒有辦法顯示該筆是x1還是x4翻倍 </span>
       </div>
       <span class="flex-1"> 獎勵: {{ item.inscribed.rewardItem }} </span>
