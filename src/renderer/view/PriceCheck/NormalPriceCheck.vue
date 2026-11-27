@@ -5,7 +5,7 @@
       v-model="item.name"
       :options="item.uniques"
       label-key="name"
-      :reducer="(i) => i.name"
+      option-value-key="name"
       class="mx-4px"
     />
     <div
@@ -60,15 +60,15 @@
     <div class="mx-0 grid grid-cols-3 bg-blue-900 select-none">
       <div v-if="!item.searchExchange.option" class="flex items-center justify-center p-2">
         <span class="mx-1 text-white hover:cursor-default">汙染:</span>
-        <MySelect v-model="corruptComputed" :options="corruptOption" label-key="label" :reducer="(i) => i.value" class="flex-1" />
+        <MySelect v-model="corruptComputed" :options="corruptOption" label-key="label" option-value-key="value" class="flex-1" />
       </div>
       <div v-if="!item.searchExchange.option && !item.type.text.endsWith('技能寶石')" class="flex items-center justify-center p-2 select-none">
         <span class="mx-1 text-white hover:cursor-default">已鑑定:</span>
-        <MySelect v-model="item.isIdentify" :options="generalOption" label-key="label" :reducer="(i) => i.value" class="flex-1" />
+        <MySelect v-model="item.isIdentify" :options="generalOption" label-key="label" option-value-key="value" class="flex-1" />
       </div>
       <div v-if="item.searchExchange.option" class="center col-start-2 p-2 select-none">
         <span class="mx-1 text-white hover:cursor-default">使用:</span>
-        <MySelect v-model="searchExchangeState" :options="exchangeHave" label-key="label" :reducer="(i) => i.value" class="flex-1" />
+        <MySelect v-model="searchExchangeState" :options="exchangeHave" label-key="label" option-value-key="value" class="flex-1" />
       </div>
       <div v-if="!item.searchExchange.option" class="flex items-center justify-center">
         <ValueMinMax v-if="item.gemLevel" v-model="item.gemLevel" class="flex items-center justify-center p-2"> 寶石等級: </ValueMinMax>
@@ -126,7 +126,7 @@
       </div>
       <div v-if="!item.searchExchange.option" class="flex items-center justify-center py-1 select-none">
         <span class="mx-1 text-white">搜尋類型:</span>
-        <MySelect v-model="item.searchOnlineType" :options="searchOnlineTypeOptions" label-key="label" :reducer="(i) => i.value" class="flex-1" />
+        <MySelect v-model="item.searchOnlineType" :options="searchOnlineTypeOptions" label-key="label" option-value-key="value" class="flex-1" />
       </div>
 
       <div

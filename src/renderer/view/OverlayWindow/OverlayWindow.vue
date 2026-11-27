@@ -40,7 +40,6 @@ function reloadAPIdata() {
     .invoke(IPC.RELOAD_APIDATA)
     .then(({ status, error }) => {
       if (status) {
-        emit("reloadLeagues");
         loadAPIData();
       } else {
         console.error(error);

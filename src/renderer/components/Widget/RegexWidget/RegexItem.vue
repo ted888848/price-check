@@ -108,7 +108,7 @@ function handleKeydown(event: KeyboardEvent) {
 }
 
 window.ipc.on(IPC.POE_ACTIVE, () => {
-  if (!isEditing.value) return;
+  if (!isEditing.value || props.empty) return;
   isEditing.value = false;
 });
 </script>

@@ -25,7 +25,7 @@
   </div>
   <div class="flex items-center justify-center py-1 select-none">
     <span class="mx-1 text-white">搜尋類型:</span>
-    <MySelect v-model="searchOnlineType" :options="searchOnlineTypeOptions" label-key="label" :reducer="(i) => i.value" class="w-100px" />
+    <MySelect v-model="searchOnlineType" :options="searchOnlineTypeOptions" label-key="label" option-value-key="value" class="w-100px" />
   </div>
   <SearchFunctions
     :is-searching="isSearching"

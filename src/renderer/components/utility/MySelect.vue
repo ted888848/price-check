@@ -6,63 +6,51 @@
       :disabled="props.disabled"
       :filterable="props.filterable"
       :clearable="props.clearable"
-      placeholder=""
-      :value-key="props.valueKey ?? (props.labelKey as string)"
-      @change="handleSelectChange"
+      :value-key="String(props.valueKey ?? props.optionValueKey)"
       :show-arrow="false"
-      :popper-options="{
-        modifiers: [
-          {
-            name: 'offset',
-            options: {
-              offset: [0, 4],
-            },
-          },
-        ],
-      }"
+      :popper-options="popperOptions"
+      placeholder=""
+      @change="handleSelectChange"
     >
-      <template v-if="props.centerLabel" #label="{ label }">
-        <div class="text-center">
+      <template #label="{ label }">
+        <div class="text-black" :class="{ 'text-center': props.centerLabel }">
           {{ label }}
         </div>
       </template>
+
       <ElOption v-for="(option, index) in props.options" :key="index" :label="option[props.labelKey]" :value="option">
-        <div v-if="props.centerLabel" class="text-center">
+        <div :class="{ 'text-center': props.centerLabel }">
           {{ option[props.labelKey] }}
         </div>
       </ElOption>
     </ElSelect>
   </div>
 </template>
+
 <script
   setup
   lang="ts"
-  generic="T extends Record<string, any>, ReducerReturn, ValueKey extends keyof T | undefined = undefined, Multiple extends boolean = false"
+  generic="T extends Record<string, any>, OptionValueKey extends keyof T | undefined = undefined, Multiple extends boolean = false"
 >
-import { ElSelect, ElOption } from "element-plus";
+import { ElOption, ElSelect } from "element-plus";
 import { ref, watch } from "vue";
-type TModelValue = ValueKey extends string ? T : ReducerReturn;
-type TModelValue2 = Multiple extends true ? TModelValue[] : TModelValue;
-type PropsBase = {
+
+type ModelValue = OptionValueKey extends keyof T ? T[OptionValueKey] : T;
+type ModelValueForMode = Multiple extends true ? ModelValue[] : ModelValue;
+type SelectedOption = (Multiple extends true ? T[] : T) | undefined;
+
+type Props = {
   options?: T[];
   clearable?: boolean;
   multiple?: Multiple;
-  modelValue?: TModelValue2;
+  modelValue?: ModelValueForMode;
   centerLabel?: boolean;
   disabled?: boolean;
   filterable?: boolean;
   labelKey?: keyof T;
+  valueKey?: keyof T;
+  optionValueKey?: OptionValueKey;
 };
-type UseReducer = {
-  valueKey?: never;
-  reducer: (item: T) => TModelValue; // Ensure reducer returns the correct type
-} & PropsBase;
-type UseValueKey = {
-  valueKey: ValueKey extends string ? ValueKey : never;
-  reducer?: never;
-} & PropsBase;
-type Props = UseReducer | UseValueKey;
-type SelectValue = (Multiple extends true ? T[] : T) | undefined;
 
 const props = withDefaults(defineProps<Props>(), {
   centerLabel: true,
@@ -71,41 +59,74 @@ const props = withDefaults(defineProps<Props>(), {
   disabled: false,
   filterable: false,
   multiple: false as any,
-  reducer: (item: any) => item,
 });
-function getModelValue2SelectedValue(modelValue: TModelValue2 | undefined): SelectValue {
-  if (!props.options || (props.valueKey && !modelValue)) return undefined;
-  const hasSameValue = (item1: T, item2: TModelValue) => {
-    if (props.valueKey) return item1[props.valueKey] === (item2 as T)[props.valueKey];
-    return props.reducer(item1) === item2;
-  };
 
-  return (
-    props.multiple
-      ? props.options.filter((item) => (modelValue as TModelValue[]).some((mValue) => hasSameValue(item, mValue)))
-      : props.options.find((item) => hasSameValue(item, modelValue as TModelValue))
-  ) as SelectValue;
+const popperOptions = {
+  modifiers: [
+    {
+      name: "offset",
+      options: {
+        offset: [0, 4],
+      },
+    },
+  ],
+};
+
+function getModelValue(option: T): ModelValue {
+  if (props.optionValueKey) {
+    return option[props.optionValueKey] as ModelValue;
+  }
+
+  return option as ModelValue;
 }
-const selectedValue = ref<SelectValue>(getModelValue2SelectedValue(props.modelValue));
+
+function isSameModelValue(option: T, modelValue: ModelValue): boolean {
+  if (props.optionValueKey) {
+    return option[props.optionValueKey] === modelValue;
+  }
+
+  if (props.valueKey) {
+    return option[props.valueKey] === (modelValue as T)[props.valueKey];
+  }
+
+  return option === modelValue;
+}
+
+function getSelectedOption(modelValue: ModelValueForMode | undefined): SelectedOption {
+  if (!props.options || (props.valueKey && !modelValue)) return undefined;
+
+  if (props.multiple) {
+    return props.options.filter((option) => (modelValue as ModelValue[]).some((value) => isSameModelValue(option, value))) as SelectedOption;
+  }
+
+  return props.options.find((option) => isSameModelValue(option, modelValue as ModelValue)) as SelectedOption;
+}
+
+const selectedValue = ref<SelectedOption>(getSelectedOption(props.modelValue));
+
 watch(
   () => props.modelValue,
-  (newVal) => {
-    selectedValue.value = getModelValue2SelectedValue(newVal);
+  (modelValue) => {
+    selectedValue.value = getSelectedOption(modelValue);
   },
   { deep: true },
 );
+
 const emit = defineEmits<{
-  (e: "update:modelValue", value: any): void;
+  (event: "update:modelValue", value: any): void;
 }>();
-function handleSelectChange(newValue: any) {
-  let resultValue: TModelValue2;
-  if (!newValue) {
-    resultValue = newValue;
+
+function handleSelectChange(selected: any) {
+  let modelValue: ModelValueForMode;
+
+  if (!selected) {
+    modelValue = selected;
   } else if (props.multiple) {
-    resultValue = (newValue as T[]).map((item) => props.reducer(item)) as TModelValue2;
+    modelValue = selected.map((option: T) => getModelValue(option)) as ModelValueForMode;
   } else {
-    resultValue = props.reducer(newValue) as TModelValue2;
+    modelValue = getModelValue(selected) as ModelValueForMode;
   }
-  emit("update:modelValue", resultValue);
+
+  emit("update:modelValue", modelValue);
 }
 </script>

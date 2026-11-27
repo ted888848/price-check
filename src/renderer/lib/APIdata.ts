@@ -1,5 +1,6 @@
 import IPC from "@/ipc";
 import { secondCurrency } from ".";
+import { loadLeagues } from "./league";
 export let leagues: string[] = [];
 export let APIitems: ParsedAPIitems;
 export let heistReward: HeistReward[] = [];
@@ -18,6 +19,7 @@ export function loadAPIData(poeVersion?: POEVersion) {
   else loadAPIPoe2Data();
   divineImage = import.meta.env.VITE_URL_BASE + currencyImageUrl?.find((ele) => ele.id === "divine")?.image;
   chaosOrExImage = import.meta.env.VITE_URL_BASE + currencyImageUrl?.find((ele) => ele.id === secondCurrency)?.image;
+  loadLeagues();
 }
 
 function loadAPIPoe1Data() {

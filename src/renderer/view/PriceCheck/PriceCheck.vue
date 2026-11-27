@@ -8,7 +8,7 @@
     <div ref="priceCheckDiv" class="priceCheck flex h-full flex-col bg-gray-900" :style="priceCheckPos" :class="{ absolute: !isWebViewOpen }">
       <div class="flex max-h-9 items-center justify-between bg-gray-800">
         <div class="mr-auto ml-1 flex flex-1 justify-start">
-          <MySelect v-model="currentPriceCheck" :options="priceCheckOptions" label-key="label" :reducer="(i) => i.value" class="w-100px" />
+          <MySelect v-model="currentPriceCheck" :options="priceCheckOptions" label-key="label" option-value-key="value" class="w-100px" />
         </div>
         <div class="flex flex-1 justify-center">
           <div class="exaltedImg relative">
@@ -31,7 +31,7 @@
           v-model="leagueSelect"
           :options="leagues.map((v) => ({ label: v, value: v }))"
           label-key="label"
-          :reducer="(i) => i.value"
+          option-value-key="value"
           class="flex-1"
         />
       </div>
@@ -63,11 +63,12 @@
 <script setup lang="ts">
 import { useQuery } from "@tanstack/vue-query";
 import { range } from "lodash-es";
-import { ref, computed, nextTick, onBeforeMount, onMounted } from "vue";
+import { ref, computed, nextTick, onMounted } from "vue";
 import IPC from "@/ipc";
 import { leagueSelectRef, secondCurrency, tradeUrl } from "@/renderer/lib";
 import { leagues, divineImage, chaosOrExImage } from "@/renderer/lib/APIdata";
 import { itemAnalyze } from "@/renderer/lib/itemAnalyze";
+import { setLeagueSelect } from "@/renderer/lib/league";
 import { getMarketPrice, marketQueryOption } from "@/renderer/lib/market";
 import MySelect from "../../components/utility/MySelect.vue";
 import HeistPriceCheck from "./HeistPriceCheck.vue";
@@ -107,26 +108,7 @@ function closePriceCheck() {
 
 const leagueSelect = computed({
   get: () => leagueSelectRef.value,
-  set: (val: string) => {
-    const config = window.ipc.sendSync(IPC.GET_CONFIG);
-    leagueSelectRef.value = val;
-    window.ipc.send(
-      IPC.SET_CONFIG,
-      JSON.stringify({
-        ...config,
-        league: val,
-      }),
-    );
-  },
-});
-function loadLeagues() {
-  const configLeagues = window.ipc.sendSync(IPC.GET_CONFIG).league;
-  leagueSelect.value = leagues.includes(configLeagues)
-    ? configLeagues
-    : ((leagues.find((ele) => !ele.match("^(標準|殘暴|專家)")) ?? leagues[0]) as string);
-}
-defineExpose({
-  loadLeagues,
+  set: setLeagueSelect,
 });
 type PriceCheckTabs = "NormalPriceCheck" | "HeistPriceCheck" | undefined;
 type PriceCheckOption = {
@@ -198,9 +180,6 @@ window.ipc.on(IPC.POE_ACTIVE, () => {
   windowShowHide.value = false;
   lastPriceCheckTab.value = currentPriceCheck.value;
   currentPriceCheck.value = undefined;
-});
-onBeforeMount(() => {
-  loadLeagues();
 });
 </script>
 
