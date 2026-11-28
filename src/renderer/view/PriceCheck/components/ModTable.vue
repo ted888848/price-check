@@ -95,7 +95,7 @@ function handleToggleModEnable(mod: ParsedItem["stats"][number]) {
 
 function handleToggleAllModEnable(e: MouseEvent) {
   e.stopPropagation();
-  const firstEnabledMod = props.stats.find((mod) => !mod.disabled);
+  const firstEnabledMod = props.stats.find((mod) => !isUndefined(mod.disabled));
   if (!firstEnabledMod) return;
   const nextState = !firstEnabledMod.disabled;
   props.stats.forEach((mod) => (mod.disabled = nextState));

@@ -53,16 +53,16 @@
         "
       >
         <span>獻祭: {{ item.inscribed.requirementItem }}</span>
-        <span v-if="item.inscribed.rewardItem?.startsWith('翻倍獻祭的')" class="text-xs text-yellow-500"> 目前沒有辦法顯示該筆是x1還是x4翻倍 </span>
+        <span v-if="item.inscribed.rewardItem?.startsWith('翻倍獻祭的')" class="text-xs text-yellow-500">目前沒有辦法顯示該筆是x1還是x4翻倍</span>
       </div>
-      <span class="flex-1"> 獎勵: {{ item.inscribed.rewardItem }} </span>
+      <span class="flex-1">獎勵:{{ item.inscribed.rewardItem }}</span>
     </div>
     <div class="mx-0 grid grid-cols-3 bg-blue-900 select-none">
-      <div v-if="!item.searchExchange.option" class="flex items-center justify-center p-2">
+      <div v-if="!item.searchExchange.option" class="center p-2">
         <span class="mx-1 text-white hover:cursor-default">汙染:</span>
         <MySelect v-model="corruptComputed" :options="corruptOption" label-key="label" option-value-key="value" class="flex-1" />
       </div>
-      <div v-if="!item.searchExchange.option && !item.type.text.endsWith('技能寶石')" class="flex items-center justify-center p-2 select-none">
+      <div v-if="!item.searchExchange.option && !item.type.text.endsWith('技能寶石')" class="center p-2 select-none">
         <span class="mx-1 text-white hover:cursor-default">已鑑定:</span>
         <MySelect v-model="item.isIdentify" :options="generalOption" label-key="label" option-value-key="value" class="flex-1" />
       </div>
@@ -70,27 +70,24 @@
         <span class="mx-1 text-white hover:cursor-default">使用:</span>
         <MySelect v-model="searchExchangeState" :options="exchangeHave" label-key="label" option-value-key="value" class="flex-1" />
       </div>
-      <div v-if="!item.searchExchange.option" class="flex items-center justify-center">
-        <ValueMinMax v-if="item.gemLevel" v-model="item.gemLevel" class="flex items-center justify-center p-2"> 寶石等級: </ValueMinMax>
-        <ValueMinMax v-else-if="item.mapTier" v-model="item.mapTier" class="flex items-center justify-center p-2"> 地圖階級: </ValueMinMax>
-        <ValueMinMax v-else-if="item.itemLevel" v-model="item.itemLevel" class="flex items-center justify-center p-2"> 物品等級: </ValueMinMax>
+      <div v-if="!item.searchExchange.option" class="center">
+        <ValueMinMax v-if="item.gemLevel" v-model="item.gemLevel">寶石等級:</ValueMinMax>
+        <ValueMinMax v-else-if="item.mapTier" v-model="item.mapTier">地圖階級:</ValueMinMax>
+        <ValueMinMax v-else-if="item.itemLevel" v-model="item.itemLevel" class="center p-2">物品等級:</ValueMinMax>
       </div>
-      <ValueMinMax v-if="!item.searchExchange.option" v-model="item.quality" class="flex items-center justify-center p-2"> 品質: </ValueMinMax>
-      <div v-if="item.blightedMap" class="flex items-center justify-center">
+      <ValueMinMax v-if="!item.searchExchange.option" v-model="item.quality">品質:</ValueMinMax>
+      <div v-if="item.blightedMap" class="center">
         <span class="mx-1 text-white hover:cursor-default">凋落圖</span>
       </div>
-      <div v-else-if="item.UberBlightedMap" class="flex items-center justify-center">
+      <div v-else-if="item.UberBlightedMap" class="center">
         <span class="mx-1 text-white hover:cursor-default">Uber凋落圖</span>
       </div>
 
-      <div v-if="item.type.option === 'map'" class="flex items-center justify-center" @click="() => (item.memoryMap = !item.memoryMap)">
+      <div v-if="item.type.option === 'map'" class="center" @click="() => (item.memoryMap = !item.memoryMap)">
         <span class="mx-1 text-white hover:cursor-default">記憶地圖</span>
         <CircleCheck :have-undefined="true" :checked="item.memoryMap ?? false" />
       </div>
-      <div
-        v-else-if="item.isWeaponOrArmor || ['項鍊', '戒指', '腰帶', '箭袋'].includes(item.type.text)"
-        class="col-span-2 flex items-center justify-center select-none"
-      >
+      <div v-else-if="item.isWeaponOrArmor || ['項鍊', '戒指', '腰帶', '箭袋'].includes(item.type.text)" class="center col-span-2 select-none">
         <span class="mx-1 text-white hover:cursor-default">勢力:</span>
         <div class="mx-1 flex-grow">
           <MySelect
@@ -104,59 +101,39 @@
           />
         </div>
       </div>
-      <div
-        v-if="item.search6L !== undefined"
-        class="flex items-center justify-center py-1 hover:cursor-pointer"
-        @click="() => (item.search6L = !item.search6L)"
-      >
+      <div v-if="item.search6L !== undefined" class="center py-1 hover:cursor-pointer" @click="() => (item.search6L = !item.search6L)">
         <span class="mx-1 text-white">6L?</span>
         <CircleCheck :have-undefined="true" :checked="item.search6L" />
       </div>
-      <div
-        v-if="item.isRGB !== undefined"
-        class="flex items-center justify-center py-1 hover:cursor-pointer"
-        @click="() => (item.isRGB = !item.isRGB)"
-      >
+      <div v-if="item.isRGB !== undefined" class="center py-1 hover:cursor-pointer" @click="() => (item.isRGB = !item.isRGB)">
         <span class="mx-1 text-white">RGB?</span>
         <CircleCheck :checked="item.isRGB" />
       </div>
-      <div v-if="!item.searchExchange.option" class="flex items-center justify-center py-1 select-none">
+      <div v-if="!item.searchExchange.option" class="center py-1 select-none">
         <span class="mx-1 text-white hover:cursor-default">稀有度:</span>
         <MySelect v-model="item.raritySearch" :options="rarityOptions" label-key="label" value-key="value" class="flex-1" />
       </div>
-      <div v-if="!item.searchExchange.option" class="flex items-center justify-center py-1 select-none">
+      <div v-if="!item.searchExchange.option" class="center py-1 select-none">
         <span class="mx-1 text-white">搜尋類型:</span>
         <MySelect v-model="item.searchOnlineType" :options="searchOnlineTypeOptions" label-key="label" option-value-key="value" class="flex-1" />
       </div>
 
-      <div
-        v-if="item.type.option === 'gem.activegem'"
-        class="flex items-center justify-center hover:cursor-pointer"
-        @click="() => (item.vaalVer = !item.vaalVer)"
-      >
+      <div v-if="item.type.option === 'gem.activegem'" class="center hover:cursor-pointer" @click="() => (item.vaalVer = !item.vaalVer)">
         <span class="mx-1 text-white">瓦爾版</span>
         <CircleCheck :have-undefined="true" :checked="item.vaalVer ?? false" />
       </div>
 
-      <div
-        v-if="item.isMirrored !== undefined"
-        class="flex items-center justify-center hover:cursor-pointer"
-        @click="() => (item.isMirrored = !item.isMirrored)"
-      >
+      <div v-if="item.isMirrored !== undefined" class="center hover:cursor-pointer" @click="() => (item.isMirrored = !item.isMirrored)">
         <span class="mx-1 text-white">已複製</span>
         <CircleCheck :have-undefined="true" :checked="item.isMirrored ?? false" />
       </div>
 
       <!-- 3.27 新增穢生選項 -->
-      <div
-        v-if="item.foulborn !== undefined"
-        class="flex items-center justify-center hover:cursor-pointer"
-        @click="() => (item.foulborn = !item.foulborn)"
-      >
+      <div v-if="item.foulborn !== undefined" class="center hover:cursor-pointer" @click="() => (item.foulborn = !item.foulborn)">
         <span class="mx-1 text-white">穢生:</span>
         <CircleCheck :have-undefined="true" :checked="item.foulborn ?? false" />
       </div>
-      <ValueMinMax v-if="item.socketCount" v-model="item.socketCount" class="flex items-center justify-center p-2"> 插槽: </ValueMinMax>
+      <ValueMinMax v-if="item.socketCount" v-model="item.socketCount">插槽: </ValueMinMax>
     </div>
 
     <ModTable :stats="item.stats" :expanded="modTbodyToggle" @update:expanded="modTbodyToggle = $event" />
@@ -200,6 +177,10 @@
         type="chaosOrEx"
         :divineToChaosOrExalted="divineToChaosOrExalted"
       />
+      <div v-if="marketPriceComparison" class="text-sm text-yellow-300">
+        D 價折合 {{ marketPriceFormatter(marketPriceComparison.divineInSecondCurrency) }} {{ secondCurrencyLabel }}/件； {{ secondCurrencyLabel }} 價
+        {{ marketPriceFormatter(marketPriceComparison.secondCurrency) }} {{ secondCurrencyLabel }}/件，{{ marketPriceComparison.result }}
+      </div>
     </div>
     <PriceResultTable
       :results="fetchResultSorted"
@@ -227,7 +208,7 @@ import IPC from "@/ipc";
 import { secondCurrency, tradeUrl } from "@/renderer/lib";
 import { APIStatic, divineImage, chaosOrExImage, currencyImageUrl } from "@/renderer/lib/APIdata";
 import { DOUBLE_CORRUPT_VALUE } from "@/renderer/lib/const";
-import { getMarketPrice, marketQueryOption, type TMarketItemRate } from "@/renderer/lib/market";
+import { getMarketPrice, marketQueryOption } from "@/renderer/lib/market";
 import { useMyCountdown } from "@/renderer/lib/ratetimelimit";
 import { getSearchJSON, searchItem, fetchItem, searchExchange, selectOptions } from "@/renderer/lib/tradeSide";
 import type { ISearchResult, IExchangeResult, IFetchResult } from "@/renderer/lib/tradeSide";
@@ -238,6 +219,7 @@ import ValueMinMax from "../../components/utility/ValueMinMax.vue";
 import ModTable from "./components/ModTable.vue";
 import PriceResultTable from "./components/PriceResultTable.vue";
 import SearchFunctions from "./components/SearchFunctions.vue";
+
 const props = defineProps<{
   itemProp: ParsedItem;
   leagueSelect: string;
@@ -263,17 +245,34 @@ const itemImage = computed(() => {
 if (process.env.NODE_ENV === "development") console.log(structuredClone(toRaw(item.value)));
 const undefinedUnique = item.value.isIdentify === false && item.value.raritySearch.label === "傳奇";
 
-const marketPrice = ref<TMarketItemRate | null>(null);
-watch(
-  () => item.value,
-  () => {
-    const marketData = queryClient.getQueryData(marketQueryOption.queryKey);
-    if (marketData) {
-      marketPrice.value = getMarketPrice(item.value, marketData, props.leagueSelect);
-    }
-  },
-  { immediate: true },
-);
+const { data: marketData } = useQuery(marketQueryOption);
+
+const marketPrice = computed(() => {
+  if (marketData.value) {
+    return getMarketPrice(item.value, marketData.value, props.leagueSelect);
+  }
+  return null;
+});
+const secondCurrencyLabel = secondCurrency === "chaos" ? "C" : "Ex";
+const marketPriceFormatter = new Intl.NumberFormat("zh-TW", { maximumFractionDigits: 2 }).format;
+const marketPriceComparison = computed(() => {
+  const divineAmount = marketPrice.value?.divine.amount;
+  const secondCurrencyAmount = marketPrice.value?.[secondCurrency]?.amount;
+  const exchangeRate = props.divineToChaosOrExalted;
+  if (typeof divineAmount !== "number" || typeof secondCurrencyAmount !== "number" || !Number.isFinite(exchangeRate) || exchangeRate <= 0) {
+    return null;
+  }
+
+  const divineInSecondCurrency = divineAmount * exchangeRate;
+  const result =
+    divineInSecondCurrency === secondCurrencyAmount
+      ? "同價"
+      : divineInSecondCurrency < secondCurrencyAmount
+        ? `D 買、${secondCurrencyLabel} 賣`
+        : `${secondCurrencyLabel} 買、D 賣`;
+  return { divineInSecondCurrency, secondCurrency: secondCurrencyAmount, result };
+});
+
 const {
   generalOption,
   corruptOption,
