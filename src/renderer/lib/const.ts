@@ -87,4 +87,5 @@ export const typeTrans = {
   接肢: "graft",
   萃取物: "tincture",
   臟器: "viscera",
+  陷阱: "weapon.trap",
 } as const;
