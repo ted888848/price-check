@@ -1,15 +1,8 @@
 import { app } from "electron"; //, shell
-import Store from "electron-store";
 import { match } from "ts-pattern";
 import { config } from "./config";
 import { GGCapi } from "./lib/api";
-const store1 = new Store({
-  name: "APIData",
-});
-
-const store2 = new Store({
-  name: "API2Data",
-});
+import { setStore } from "./store";
 
 function setupItemEntries(itemArray: APIItem["entries"], heistReward: HeistReward[]) {
   const itemBaseType: Item["entries"] = [];
@@ -267,30 +260,27 @@ async function getLeagues(poeVersion: POEVersion = "1") {
   const response = await GGCapi.get(`trade${poeVersion === "2" ? "2" : ""}/data/leagues`);
   const data = response.data as APILeagues;
   const leagues = data.result.map((l) => l.text);
-  const store = poeVersion === "2" ? store2 : store1;
-  store.set("Leagues", leagues);
+  setStore("Leagues", leagues, poeVersion);
 }
 async function getItems(poeVersion: POEVersion = "1") {
   const response = await GGCapi.get(`trade${poeVersion === "2" ? "2" : ""}/data/items`);
   const data = response.data as APIItems;
   const { APIitems, heistReward } = setupAPIItems(data);
-  const store = poeVersion === "2" ? store2 : store1;
-  store.set("APIitems", APIitems);
-  store.set("heistReward", heistReward);
+
+  setStore("APIitems", APIitems, poeVersion);
+  setStore("heistReward", heistReward, poeVersion);
 }
 async function getStats(poeVersion: POEVersion = "1") {
   const response = await GGCapi.get(`trade${poeVersion === "2" ? "2" : ""}/data/stats`);
   const data = response.data as APIStats;
-  const store = poeVersion === "2" ? store2 : store1;
-  store.set("APImods", setupAPIMods(data));
+  setStore("APImods", setupAPIMods(data), poeVersion);
 }
 async function getStatic(poeVersion: POEVersion = "1") {
   const response = await GGCapi.get(`trade${poeVersion === "2" ? "2" : ""}/data/static`);
   const data = response.data as APIStatic;
   const _currencyImageUrl = data.result[0].entries;
-  const store = poeVersion === "2" ? store2 : store1;
-  store.set("currencyImageUrl", _currencyImageUrl);
-  store.set("APIStatic", setupAPIStatic(data.result));
+  setStore("currencyImageUrl", _currencyImageUrl, poeVersion);
+  setStore("APIStatic", setupAPIStatic(data.result), poeVersion);
 }
 
 export async function get1APIdata() {
@@ -301,7 +291,7 @@ export async function get1APIdata() {
       error = e.reason;
     }
   });
-  store1.set("APIVersion", app.getVersion());
+  setStore("APIVersion", app.getVersion(), "1");
   if (error?.length) throw error;
 }
 
@@ -314,7 +304,7 @@ export async function get2APIdata() {
       console.error(error);
     }
   });
-  store1.set("APIVersion", app.getVersion());
+  setStore("APIVersion", app.getVersion(), "2");
   if (error?.length) throw error;
 }
 

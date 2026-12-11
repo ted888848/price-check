@@ -1,7 +1,7 @@
 import { contextBridge, ipcRenderer } from "electron";
-import Store from "electron-store";
 import type { IpcArgs, IPCListener, IpcReturn } from "@/ipc";
 import type { Channel } from "@/ipc";
+import { storeChannel } from "@/ipc/store";
 export const ipc = {
   send<C extends Channel>(channel: C, ...args: IpcArgs<C>): void {
     return ipcRenderer.send(channel, ...args);
@@ -21,21 +21,9 @@ export const ipc = {
 };
 contextBridge.exposeInMainWorld("ipc", ipc);
 
-const api1DataStore = new Store({
-  name: "APIData",
-});
-
-const api2DataStore = new Store({
-  name: "API2Data",
-});
 export const store = {
-  get(key: string, poeVersion: POEVersion = "1"): any {
-    if (poeVersion === "2") return api2DataStore.get(key);
-    return api1DataStore.get(key);
-  },
-  set(key: string, value: any, poeVersion: POEVersion = "1"): void {
-    if (poeVersion === "2") return api2DataStore.set(key, value);
-    api1DataStore.set(key, value);
+  get(key: string, poeVersion: POEVersion = "1"): Promise<unknown> {
+    return ipcRenderer.invoke(storeChannel.get, key, poeVersion);
   },
 };
 contextBridge.exposeInMainWorld("store", store);

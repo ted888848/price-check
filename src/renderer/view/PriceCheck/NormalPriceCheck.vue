@@ -6,6 +6,7 @@
       :options="item.uniques"
       label-key="name"
       option-value-key="name"
+      filterable
       class="mx-4px"
     />
     <div

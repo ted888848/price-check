@@ -2,42 +2,37 @@ import IPC from "@/ipc";
 import { secondCurrency } from ".";
 import { loadLeagues } from "./league";
 export let leagues: string[] = [];
-export let APIitems: ParsedAPIitems;
+export let APIitems: ParsedAPIitems = {} as ParsedAPIitems;
 export let heistReward: HeistReward[] = [];
-export let APImods: ParsedAPIMods;
-export let APIStatic: Static[];
-export let currencyImageUrl: Static[];
+export let APImods: ParsedAPIMods = {} as ParsedAPIMods;
+export let APIStatic: Static[] = [];
+export let currencyImageUrl: Static[] = [];
 export let divineImage = "";
 export let chaosOrExImage = "";
 export let itemNameTranslation: ItemTranslation[] = [];
-export function loadAPIData(poeVersion?: POEVersion) {
+export async function loadAPIData(poeVersion?: POEVersion) {
   if (!poeVersion) {
     const config = window.ipc.sendSync(IPC.GET_CONFIG);
     poeVersion = config.poeVersion;
   }
-  if (poeVersion === "1") loadAPIPoe1Data();
-  else loadAPIPoe2Data();
+  await Promise.allSettled([
+    window.store.get("Leagues", poeVersion),
+    window.store.get("APIitems", poeVersion),
+    window.store.get("heistReward", poeVersion),
+    window.store.get("APIStatic", poeVersion),
+    window.store.get("APImods", poeVersion),
+    window.store.get("currencyImageUrl", poeVersion),
+    window.store.get("itemNameTranslation", poeVersion),
+  ]).then((results) => {
+    leagues = (results[0].status === "fulfilled" ? results[0].value : []) as string[];
+    APIitems = (results[1].status === "fulfilled" ? results[1].value : []) as ParsedAPIitems;
+    heistReward = (results[2].status === "fulfilled" ? results[2].value : []) as HeistReward[];
+    APIStatic = (results[3].status === "fulfilled" ? results[3].value : []) as Static[];
+    APImods = (results[4].status === "fulfilled" ? results[4].value : []) as ParsedAPIMods;
+    currencyImageUrl = (results[5].status === "fulfilled" ? results[5].value : []) as Static[];
+    itemNameTranslation = (results[6].status === "fulfilled" ? results[6].value : []) as ItemTranslation[];
+  });
   divineImage = import.meta.env.VITE_URL_BASE + currencyImageUrl?.find((ele) => ele.id === "divine")?.image;
   chaosOrExImage = import.meta.env.VITE_URL_BASE + currencyImageUrl?.find((ele) => ele.id === secondCurrency)?.image;
   loadLeagues();
-}
-
-function loadAPIPoe1Data() {
-  leagues = (window.store.get("Leagues") as string[]) ?? [];
-  APIitems = (window.store.get("APIitems") as ParsedAPIitems) ?? [];
-  heistReward = (window.store.get("heistReward") as HeistReward[]) ?? [];
-  APIStatic = (window.store.get("APIStatic") as Static[]) ?? [];
-  APImods = (window.store.get("APImods") as ParsedAPIMods) ?? [];
-  currencyImageUrl = (window.store.get("currencyImageUrl") as Static[]) ?? [];
-  itemNameTranslation = (window.store.get("itemNameTranslation") as ItemTranslation[]) ?? [];
-}
-
-function loadAPIPoe2Data() {
-  leagues = (window.store.get("Leagues", "2") as string[]) ?? [];
-  APIitems = (window.store.get("APIitems", "2") as ParsedAPIitems) ?? [];
-  heistReward = (window.store.get("heistReward", "2") as HeistReward[]) ?? [];
-  APIStatic = (window.store.get("APIStatic", "2") as Static[]) ?? [];
-  APImods = (window.store.get("APImods", "2") as ParsedAPIMods) ?? [];
-  currencyImageUrl = (window.store.get("currencyImageUrl", "2") as Static[]) ?? [];
-  itemNameTranslation = (window.store.get("itemNameTranslation", "2") as ItemTranslation[]) ?? [];
 }

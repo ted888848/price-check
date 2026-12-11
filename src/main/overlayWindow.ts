@@ -15,7 +15,6 @@ export async function createWindow() {
     ...OVERLAY_WINDOW_OPTS,
     icon: nativeImage.createFromPath(SextantOrb128),
     webPreferences: {
-      nodeIntegration: true,
       contextIsolation: true,
       webSecurity: false,
       webviewTag: true,

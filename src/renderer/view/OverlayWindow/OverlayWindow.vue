@@ -38,9 +38,9 @@ const emit = defineEmits<{
 function reloadAPIdata() {
   window.ipc
     .invoke(IPC.RELOAD_APIDATA)
-    .then(({ status, error }) => {
+    .then(async ({ status, error }) => {
       if (status) {
-        loadAPIData();
+        await loadAPIData();
       } else {
         console.error(error);
       }

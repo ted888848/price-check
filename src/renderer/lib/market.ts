@@ -42,6 +42,7 @@ export const marketQueryOption = queryOptions({
   refetchOnReconnect: true,
   refetchInterval: 60 * 10 * 1000 + 5000,
   refetchIntervalInBackground: true,
+  staleTime: 60 * 10 * 1000,
   retryDelay: 5000,
   retry: 3,
 });
