@@ -1,4 +1,5 @@
 import { queryOptions } from "@tanstack/vue-query";
+import axios from "axios";
 import { poeVersion } from ".";
 import { APIStatic } from "./APIdata";
 const baseUrl = `${import.meta.env.VITE_MARKET_API_URL}/currency-exchange${poeVersion === "2" ? "/poe2" : ""}`;
@@ -22,9 +23,7 @@ export interface TMarketItemRate {
 
 export async function getLatestMarketData() {
   try {
-    const res = await fetch(baseUrl);
-    if (!res.ok) throw new Error(`Failed to fetch market data: ${res.status}`);
-    const data = (await res.json()) as TCurrencyMarket;
+    const data = await axios.get<TCurrencyMarket>(baseUrl).then((res) => res.data);
     lastMarketData = data;
     return data;
   } catch (error) {

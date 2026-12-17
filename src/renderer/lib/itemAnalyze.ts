@@ -256,6 +256,7 @@ class ItemAnalyzer {
 
     match({ rarity: this.itemParsed.rarity, isPoe2: poeVersion === "2" })
       .with({ isPoe2: true }, () => {
+        if (this.itemParsed.rarity === "中") this.itemParsed.rarity = "普通";
         this.itemParsed.raritySearch = rarityOptions.find((option) => option.label === this.itemParsed.rarity) ?? rarityOptions[5];
       })
       .with({ rarity: P.union("普通", "魔法", "稀有") }, () => {

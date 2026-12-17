@@ -16,6 +16,7 @@ export function getStrReg(section: string[], type: string) {
       .replace(/\(\.\.\.\)/, "")
       .replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
       .replace(" — 無法使用的值", "")
+      .replace(" — 無法變動的值", "")
       .replace(/((?:（|\()(.+?-.+?)(?:）|\)))/, "($1)?")
       .replace(/幸運|不幸/, "(?:幸運|不幸)")
       .replace(/__NUMBER__/g, "[+-]?(\\d+|#)(?:\\(-?\\d+--?\\d+\\))?")

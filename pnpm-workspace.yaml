@@ -3,6 +3,7 @@ allowBuilds:
   electron-overlay-window: true
   electron-winstaller: true
   esbuild: true
+  get-windows: true
   uiohook-napi: true
   vue-demi: true
 minimumReleaseAgeExclude:
