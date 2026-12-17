@@ -1,6 +1,6 @@
 {
   "name": "price-check",
-  "version": "3.30.8",
+  "version": "3.30.9",
   "private": true,
   "description": "一個POE查價器",
   "license": "MIT",

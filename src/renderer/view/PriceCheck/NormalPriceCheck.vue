@@ -67,9 +67,9 @@
         <span class="mx-1 text-white hover:cursor-default">已鑑定:</span>
         <MySelect v-model="item.isIdentify" :options="generalOption" label-key="label" option-value-key="value" class="flex-1" />
       </div>
-      <div v-if="item.searchExchange.option" class="center col-start-2 p-2 select-none">
+      <div v-if="item.searchExchange.option" class="center col-span-3 p-2 select-none">
         <span class="mx-1 text-white hover:cursor-default">使用:</span>
-        <MySelect v-model="searchExchangeState" :options="exchangeHave" label-key="label" option-value-key="value" class="flex-1" />
+        <MySelect v-model="searchExchangeState" :options="exchangeHave" label-key="label" option-value-key="value" class="w-40 flex-1" />
       </div>
       <div v-if="!item.searchExchange.option" class="center">
         <ValueMinMax v-if="item.gemLevel" v-model="item.gemLevel">寶石等級:</ValueMinMax>
@@ -149,40 +149,7 @@
       @open-browser="openBrowser"
       @open-web-view="openWebView"
     />
-    <div v-if="marketPrice" class="text-18px center gap-2px my-1 flex-col text-center text-white">
-      <div class="text-16px">市場價:</div>
-      <MarketPrice
-        v-if="marketPrice.divine.amount !== null"
-        :amount="marketPrice.divine.amount"
-        :timestamp="marketPrice.divine.timestamp"
-        :item-image="itemImage"
-        :currency-image="divineImage"
-        type="divine"
-        :divineToChaosOrExalted="divineToChaosOrExalted"
-      />
-      <MarketPrice
-        v-if="marketPrice.exalted && marketPrice.exalted.amount !== null"
-        :amount="marketPrice.exalted.amount"
-        :timestamp="marketPrice.exalted.timestamp"
-        :item-image="itemImage"
-        :currency-image="chaosOrExImage"
-        type="chaosOrEx"
-        :divineToChaosOrExalted="divineToChaosOrExalted"
-      />
-      <MarketPrice
-        v-if="marketPrice.chaos && marketPrice.chaos.amount !== null"
-        :amount="marketPrice.chaos.amount"
-        :timestamp="marketPrice.chaos.timestamp"
-        :item-image="itemImage"
-        :currency-image="chaosOrExImage"
-        type="chaosOrEx"
-        :divineToChaosOrExalted="divineToChaosOrExalted"
-      />
-      <div v-if="marketPriceComparison" class="text-sm text-yellow-300">
-        D 價折合 {{ marketPriceFormatter(marketPriceComparison.divineInSecondCurrency) }} {{ secondCurrencyLabel }}/件； {{ secondCurrencyLabel }} 價
-        {{ marketPriceFormatter(marketPriceComparison.secondCurrency) }} {{ secondCurrencyLabel }}/件，{{ marketPriceComparison.result }}
-      </div>
-    </div>
+    <MarketPriceSection :item="item" :league-select="props.leagueSelect" :divine-to-secondary-currencies="props.divineToSecondaryCurrencies" />
     <PriceResultTable
       :results="fetchResultSorted"
       :max-amount="maxAmount"
@@ -206,17 +173,17 @@ import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/vue-query"
 import { countBy, maxBy } from "lodash-es";
 import { computed, ref, nextTick, watch, onUnmounted, toRaw } from "vue";
 import IPC from "@/ipc";
-import { secondCurrency, tradeUrl } from "@/renderer/lib";
-import { APIStatic, divineImage, chaosOrExImage, currencyImageUrl } from "@/renderer/lib/APIdata";
+import { secondCurrencies, tradeUrl, type DivineCurrencyRates } from "@/renderer/lib";
+import { APIStatic, currencyImageUrl } from "@/renderer/lib/APIdata";
 import { DOUBLE_CORRUPT_VALUE } from "@/renderer/lib/const";
-import { getMarketPrice, marketQueryOption } from "@/renderer/lib/market";
+import { toDivineAmount } from "@/renderer/lib/market";
 import { useMyCountdown } from "@/renderer/lib/ratetimelimit";
 import { getSearchJSON, searchItem, fetchItem, searchExchange, selectOptions } from "@/renderer/lib/tradeSide";
 import type { ISearchResult, IExchangeResult, IFetchResult } from "@/renderer/lib/tradeSide";
 import CircleCheck from "../../components/utility/CircleCheck.vue";
-import MarketPrice from "../../components/utility/MarketPrice.vue";
 import MySelect from "../../components/utility/MySelect.vue";
 import ValueMinMax from "../../components/utility/ValueMinMax.vue";
+import MarketPriceSection from "./components/MarketPriceSection.vue";
 import ModTable from "./components/ModTable.vue";
 import PriceResultTable from "./components/PriceResultTable.vue";
 import SearchFunctions from "./components/SearchFunctions.vue";
@@ -224,7 +191,7 @@ import SearchFunctions from "./components/SearchFunctions.vue";
 const props = defineProps<{
   itemProp: ParsedItem;
   leagueSelect: string;
-  divineToChaosOrExalted: number;
+  divineToSecondaryCurrencies: DivineCurrencyRates;
   parseError?: string | null;
   isOverflow: () => boolean;
   prevSearch?: boolean;
@@ -238,41 +205,9 @@ if (!props.prevSearch) {
 
 const { remaining, isActive } = useMyCountdown();
 const item = ref(props.itemProp);
-const itemImage = computed(() => {
-  const image = APIStatic.find((ele) => ele.id === item.value.itemID)?.image;
-  return image ? `${import.meta.env.VITE_URL_BASE}${image}` : "";
-});
 // oxlint-disable-next-line no-console
 if (process.env.NODE_ENV === "development") console.log(structuredClone(toRaw(item.value)));
 const undefinedUnique = item.value.isIdentify === false && item.value.raritySearch.label === "傳奇";
-
-const { data: marketData } = useQuery(marketQueryOption);
-
-const marketPrice = computed(() => {
-  if (marketData.value) {
-    return getMarketPrice(item.value, marketData.value, props.leagueSelect);
-  }
-  return null;
-});
-const secondCurrencyLabel = secondCurrency === "chaos" ? "C" : "Ex";
-const marketPriceFormatter = new Intl.NumberFormat("zh-TW", { maximumFractionDigits: 2 }).format;
-const marketPriceComparison = computed(() => {
-  const divineAmount = marketPrice.value?.divine.amount;
-  const secondCurrencyAmount = marketPrice.value?.[secondCurrency]?.amount;
-  const exchangeRate = props.divineToChaosOrExalted;
-  if (typeof divineAmount !== "number" || typeof secondCurrencyAmount !== "number" || !Number.isFinite(exchangeRate) || exchangeRate <= 0) {
-    return null;
-  }
-
-  const divineInSecondCurrency = divineAmount * exchangeRate;
-  const result =
-    divineInSecondCurrency === secondCurrencyAmount
-      ? "同價"
-      : divineInSecondCurrency < secondCurrencyAmount
-        ? `D 買、${secondCurrencyLabel} 賣`
-        : `${secondCurrencyLabel} 買、D 賣`;
-  return { divineInSecondCurrency, secondCurrency: secondCurrencyAmount, result };
-});
 
 const {
   generalOption,
@@ -390,10 +325,10 @@ const fetchResult = computed<IFetchResult[]>(() => {
   return [];
 });
 
-async function searchBtn(onlyChaosOrExalted = false) {
+async function searchBtn(currency: SecondaryCurrency | undefined = undefined) {
   if (isActive.value) return;
   modTbodyToggle.value = true;
-  item.value.onlyChaosOrExalted = onlyChaosOrExalted;
+  item.value.onlyChaosOrExalted = currency;
   queryClient.removeQueries({ queryKey: ["fetchItem"] });
   queryClient.removeQueries({ queryKey: ["searchItem"] });
   await refetchSearchItem();
@@ -406,23 +341,21 @@ async function searchBtn(onlyChaosOrExalted = false) {
 }
 
 const fetchResultSorted = computed(() => {
-  if (props.divineToChaosOrExalted) {
+  if (Object.keys(props.divineToSecondaryCurrencies).length > 0) {
     if (item.value.searchExchange.option) {
       return fetchResult.value.slice().sort((a, b) => {
         const [aCurrencyCount, aItemCount] = (a.price as string).split("：").map(Number) as [number, number];
         const aPrice = aCurrencyCount / aItemCount;
         const [bCurrencyCount, bItemCount] = (b.price as string).split("：").map(Number) as [number, number];
         const bPrice = bCurrencyCount / bItemCount;
-        const ca = a.currency === "divine" ? aPrice * props.divineToChaosOrExalted : (aPrice as number);
-        const cb = b.currency === "divine" ? bPrice * props.divineToChaosOrExalted : (bPrice as number);
+        const ca = toDivineAmount(aPrice, a.currency, props.divineToSecondaryCurrencies) ?? Number.POSITIVE_INFINITY;
+        const cb = toDivineAmount(bPrice, b.currency, props.divineToSecondaryCurrencies) ?? Number.POSITIVE_INFINITY;
         return ca - cb;
       });
     }
     return fetchResult.value.slice().sort((a, b) => {
-      if (!["divine", secondCurrency].includes(a.currency)) return 1;
-      if (!["divine", secondCurrency].includes(b.currency)) return -1;
-      const ca = a.currency === "divine" ? (a.price as number) * props.divineToChaosOrExalted : (a.price as number);
-      const cb = b.currency === "divine" ? (b.price as number) * props.divineToChaosOrExalted : (b.price as number);
+      const ca = toDivineAmount(a.price as number, a.currency, props.divineToSecondaryCurrencies) ?? Number.POSITIVE_INFINITY;
+      const cb = toDivineAmount(b.price as number, b.currency, props.divineToSecondaryCurrencies) ?? Number.POSITIVE_INFINITY;
       return ca - cb;
     });
   } else return fetchResult.value;
@@ -440,8 +373,8 @@ const searchExchangeState = computed<Config["searchExchangePrefer"]>({
   get() {
     if (!item.value?.searchExchange?.option) return "none" as Config["searchExchangePrefer"];
     if (
-      item.value.searchExchange.have.length === 2 &&
-      (item.value.searchExchange.have.includes("chaos") || item.value.searchExchange.have.includes("exalted")) &&
+      item.value.searchExchange.have.length === secondCurrencies.length + 1 &&
+      secondCurrencies.every((currency) => item.value.searchExchange.have.includes(currency)) &&
       item.value.searchExchange.have.includes("divine")
     )
       return "divine&(C or Ex)" as Config["searchExchangePrefer"];
@@ -449,7 +382,7 @@ const searchExchangeState = computed<Config["searchExchangePrefer"]>({
   },
   set(value) {
     if (value === "divine&(C or Ex)") {
-      item.value.searchExchange.have = [secondCurrency, "divine"];
+      item.value.searchExchange.have = [...secondCurrencies, "divine"];
     } else {
       item.value.searchExchange.have = [value];
     }
@@ -513,9 +446,9 @@ function handleKeydown(e: KeyboardEvent) {
       fetchMore();
     } else {
       if (e.altKey) {
-        searchBtn(true);
+        searchBtn(secondCurrencies[0]);
       } else {
-        searchBtn(false);
+        searchBtn();
       }
     }
   }

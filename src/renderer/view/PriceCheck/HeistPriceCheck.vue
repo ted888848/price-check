@@ -55,8 +55,9 @@
 import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/vue-query";
 import { countBy, maxBy } from "lodash-es";
 import { computed, reactive, ref, watch, watchEffect } from "vue";
-import { secondCurrency, tradeUrl } from "@/renderer/lib";
+import { tradeUrl, type DivineCurrencyRates } from "@/renderer/lib";
 import { currencyImageUrl, heistReward as gemReplicaOptions } from "@/renderer/lib/APIdata";
+import { toDivineAmount } from "@/renderer/lib/market";
 import { useMyCountdown } from "@/renderer/lib/ratetimelimit";
 import { searchItem, fetchItem, selectOptions } from "@/renderer/lib/tradeSide";
 import type { ISearchResult, ISearchJson, IFetchResult } from "@/renderer/lib/tradeSide";
@@ -66,7 +67,7 @@ import SearchFunctions from "./components/SearchFunctions.vue";
 const props = defineProps<{
   itemProp: ParsedItem;
   leagueSelect: string;
-  divineToChaosOrExalted: number;
+  divineToSecondaryCurrencies: DivineCurrencyRates;
   parseError?: string | null;
   isOverflow: () => boolean;
 }>();
@@ -256,9 +257,9 @@ const fetchResult = computed<IFetchResult[]>(() => {
 
 const queryClient = useQueryClient();
 
-async function searchBtn(onlyChaosOrExalted = false) {
+async function searchBtn(currency: SecondaryCurrency | undefined = undefined) {
   if (isActive.value) return;
-  searchJSON.query.filters.trade_filters.filters.price.option = onlyChaosOrExalted ? "chaos" : undefined;
+  searchJSON.query.filters.trade_filters.filters.price.option = currency;
   queryClient.removeQueries({ queryKey: ["fetchItemHeist"] });
   queryClient.removeQueries({ queryKey: ["searchItemHeist"] });
   await refetchSearchItem();
@@ -266,12 +267,10 @@ async function searchBtn(onlyChaosOrExalted = false) {
 }
 
 const fetchResultSorted = computed(() => {
-  if (props.divineToChaosOrExalted) {
+  if (Object.keys(props.divineToSecondaryCurrencies).length > 0) {
     return fetchResult.value.slice().sort((a, b) => {
-      if (!["divine", secondCurrency].includes(a.currency)) return 1;
-      if (!["divine", secondCurrency].includes(b.currency)) return -1;
-      const ca = a.currency === "divine" ? (a.price as number) * props.divineToChaosOrExalted : (a.price as number);
-      const cb = b.currency === "divine" ? (b.price as number) * props.divineToChaosOrExalted : (b.price as number);
+      const ca = toDivineAmount(a.price as number, a.currency, props.divineToSecondaryCurrencies) ?? Number.POSITIVE_INFINITY;
+      const cb = toDivineAmount(b.price as number, b.currency, props.divineToSecondaryCurrencies) ?? Number.POSITIVE_INFINITY;
       return ca - cb;
     });
   } else return fetchResult.value;

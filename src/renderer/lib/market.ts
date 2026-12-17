@@ -1,6 +1,6 @@
 import { queryOptions } from "@tanstack/vue-query";
 import axios from "axios";
-import { poeVersion } from ".";
+import { poeVersion, type DivineCurrencyRates } from ".";
 import { APIStatic } from "./APIdata";
 const baseUrl = `${import.meta.env.VITE_MARKET_API_URL}/currency-exchange${poeVersion === "2" ? "/poe2" : ""}`;
 let lastMarketData: TCurrencyMarket | null = null;
@@ -16,9 +16,16 @@ export interface TMarketQuoteRate {
 }
 
 export interface TMarketItemRate {
-  chaos?: TMarketQuoteRate; // for POE1
-  exalted?: TMarketQuoteRate; // for POE2
-  divine: TMarketQuoteRate;
+  chaos?: TMarketQuoteRate;
+  exalted?: TMarketQuoteRate;
+  divine?: TMarketQuoteRate;
+}
+
+export function toDivineAmount(amount: number, currency: string, rates: DivineCurrencyRates) {
+  if (currency === "divine") return amount;
+  if (currency !== "chaos" && currency !== "exalted") return null;
+  const rate = currency === "chaos" ? rates.chaos : rates.exalted;
+  return typeof rate === "number" && rate > 0 ? amount / rate : null;
 }
 
 export async function getLatestMarketData() {

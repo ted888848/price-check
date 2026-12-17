@@ -138,7 +138,7 @@ export const selectOptions = Object.freeze({
     { value: "nonunique", label: "非傳奇" },
   ],
   exchangeHave: [
-    { label: `D&${poeVersion === "2" ? "Ex" : "C"}`, value: "divine&(C or Ex)" },
+    { label: poeVersion === "2" ? "D&(C or Ex)" : "D&C", value: "divine&(C or Ex)" },
     { label: "混沌", value: "chaos" },
     { label: "崇高", value: "exalted" },
     { label: "神聖", value: "divine" },
@@ -285,7 +285,7 @@ export function getSearchJSON(item: ParsedItem) {
   }
 
   if (item.onlyChaosOrExalted) {
-    searchJSON.query.filters.trade_filters.filters.price.option = secondCurrency;
+    searchJSON.query.filters.trade_filters.filters.price.option = item.onlyChaosOrExalted;
   }
   for (const stat of item.stats) {
     if (stat.id.startsWith(NOT_MATCHED_ID)) continue;
@@ -556,7 +556,7 @@ export async function searchExchange(item: ParsedItem, league: string): Promise<
       status: {
         option: "online",
       },
-      have: item.onlyChaosOrExalted ? [secondCurrency] : item.searchExchange.have,
+      have: item.onlyChaosOrExalted ? [item.onlyChaosOrExalted] : item.searchExchange.have,
       want:
         item.searchExchange.want && item.searchExchange.want.length > 0
           ? item.searchExchange.want

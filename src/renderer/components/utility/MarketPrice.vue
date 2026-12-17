@@ -16,7 +16,6 @@ const props = defineProps<{
   itemImage: string;
   currencyImage: string;
   type: "divine" | "chaosOrEx";
-  divineToChaosOrExalted: number;
 }>();
 const rtf = new Intl.RelativeTimeFormat("zh-TW", { numeric: "auto", style: "short" });
 

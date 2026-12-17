@@ -11,14 +11,29 @@
           <MySelect v-model="currentPriceCheck" :options="priceCheckOptions" label-key="label" option-value-key="value" class="w-100px" />
         </div>
         <div class="flex flex-1 justify-center">
-          <div class="exaltedImg relative">
+          <div class="exaltedImg relative flex items-center">
             <img :src="divineImage" class="h-8 w-8" />
-            <ul v-if="divineToChaosOrEx" class="exaltedImgTooltip invisible absolute z-10 rounded bg-gray-700 text-center text-white">
-              <li v-for="line in divineToChaosDec" :key="line.e" class="flex min-w-max px-2 text-xl">{{ line.e }} : {{ line.c }}</li>
+            <ul
+              v-if="Object.keys(divineToSecondaryCurrencies).length > 0"
+              class="exaltedImgTooltip invisible absolute top-full z-10 rounded bg-gray-700 text-center text-white"
+            >
+              <li v-for="line in divineToSecondaryCurrencyDec" :key="line.divine" class="flex min-w-max px-2 text-xl">
+                {{ line.divine }} :&nbsp;
+                <template v-for="(currency, index) in secondCurrencies" :key="currency">
+                  <span v-if="index > 0">&nbsp;(</span>
+                  <span>{{ line.amounts[currency] }}</span>
+                  <span v-if="index > 0">)</span>
+                </template>
+              </li>
             </ul>
+            <span class="text-2xl text-white">:</span>
+            <template v-for="(currency, index) in secondCurrencies" :key="currency">
+              <span v-if="index > 0" class="text-2xl text-white">(</span>
+              <span class="text-2xl text-white">{{ divineToSecondaryCurrencies[currency] ?? 0 }}</span>
+              <img :src="getCurrencyImage(currency)" class="h-8 w-8" />
+              <span v-if="index > 0" class="text-2xl text-white">)</span>
+            </template>
           </div>
-          <span class="text-2xl text-white">:{{ divineToChaosOrEx }}</span>
-          <img :src="chaosOrExImage" class="h-8 w-8 hover:cursor-pointer" />
         </div>
         <div class="mr-1 ml-auto flex flex-1 justify-end">
           <button class="text-white hover:text-red-500" @click="closePriceCheck">
@@ -40,7 +55,7 @@
           v-if="currentPriceCheck === 'NormalPriceCheck'"
           :item-prop="item!"
           :league-select="leagueSelect"
-          :divine-to-chaos-or-exalted="divineToChaosOrEx ?? 0"
+          :divine-to-secondary-currencies="divineToSecondaryCurrencies"
           :is-overflow="isOverflow"
           @open-web-view="openWebView"
           :parse-error="parseError"
@@ -49,7 +64,7 @@
         <HeistPriceCheck
           v-else-if="currentPriceCheck === 'HeistPriceCheck'"
           :item-prop="item!"
-          :divine-to-chaos-or-exalted="divineToChaosOrEx ?? 0"
+          :divine-to-secondary-currencies="divineToSecondaryCurrencies"
           :league-select="leagueSelect"
           :is-overflow="isOverflow"
           @open-web-view="openWebView"
@@ -65,8 +80,8 @@ import { useQuery } from "@tanstack/vue-query";
 import { range } from "lodash-es";
 import { ref, computed, nextTick, onMounted } from "vue";
 import IPC from "@/ipc";
-import { leagueSelectRef, secondCurrency, tradeUrl } from "@/renderer/lib";
-import { leagues, divineImage, chaosOrExImage } from "@/renderer/lib/APIdata";
+import { leagueSelectRef, secondCurrencies, tradeUrl, type DivineCurrencyRates } from "@/renderer/lib";
+import { leagues, divineImage, getCurrencyImage } from "@/renderer/lib/APIdata";
 import { itemAnalyze } from "@/renderer/lib/itemAnalyze";
 import { setLeagueSelect } from "@/renderer/lib/league";
 import { getMarketPrice, marketQueryOption } from "@/renderer/lib/market";
@@ -132,19 +147,26 @@ const parseError = ref<string | null>(null);
 
 const { data: marketData } = useQuery(marketQueryOption);
 
-const divineToChaosOrEx = computed(() => {
-  if (!leagueSelect.value || !marketData.value) return 0;
+const divineToSecondaryCurrencies = computed<DivineCurrencyRates>(() => {
+  if (!leagueSelect.value || !marketData.value) return {};
   const divineMarketPrice = getMarketPrice({ itemID: "divine", baseType: "神聖石" } as ParsedItem, marketData.value, leagueSelect.value);
-  const rate = secondCurrency === "chaos" ? divineMarketPrice?.chaos?.amount : divineMarketPrice?.exalted?.amount;
-  if (typeof rate !== "number" || !Number.isFinite(rate)) return 0;
-  return Number(rate.toFixed(0));
+  const rates: DivineCurrencyRates = {};
+  for (const currency of secondCurrencies) {
+    const rate = divineMarketPrice?.[currency]?.amount;
+    if (typeof rate === "number" && Number.isFinite(rate)) rates[currency] = Number(rate.toFixed(0));
+  }
+  return rates;
 });
 
-const divineToChaosDec = computed(() => {
-  return range(0.1, 1, 0.1).map((ele) => ({
-    e: ele.toFixed(1),
-    c: (ele * (divineToChaosOrEx.value ?? 0)).toFixed(0),
-  }));
+const divineToSecondaryCurrencyDec = computed(() => {
+  return range(0.1, 1, 0.1).map((divine) => {
+    const amounts: DivineCurrencyRates = {};
+    for (const currency of secondCurrencies) {
+      const rate = divineToSecondaryCurrencies.value[currency];
+      if (typeof rate === "number") amounts[currency] = Number((divine * rate).toFixed(0));
+    }
+    return { divine: divine.toFixed(1), amounts };
+  });
 });
 
 const priceCheckDiv = ref<HTMLDivElement>();

@@ -36,3 +36,8 @@ export async function loadAPIData(poeVersion?: POEVersion) {
   chaosOrExImage = import.meta.env.VITE_URL_BASE + currencyImageUrl?.find((ele) => ele.id === secondCurrency)?.image;
   loadLeagues();
 }
+
+export function getCurrencyImage(currency: string) {
+  const image = currencyImageUrl.find((ele) => ele.id === currency)?.image;
+  return image ? `${import.meta.env.VITE_URL_BASE}${image}` : "";
+}

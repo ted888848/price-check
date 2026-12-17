@@ -137,6 +137,7 @@ type ItemValue = {
   max?: number;
   search: boolean;
 };
+type SecondaryCurrency = "chaos" | "exalted";
 interface ParsedItem {
   baseType: string; //物品基底
   type: {
@@ -198,7 +199,7 @@ interface ParsedItem {
   };
   search6L?: boolean;
   isRGB?: boolean;
-  onlyChaosOrExalted?: boolean;
+  onlyChaosOrExalted?: SecondaryCurrency;
   transGem?: {
     discriminator: string;
     option: string;

@@ -3,16 +3,18 @@
     <button
       class="mx-2 rounded bg-gray-500 px-1 text-white hover:bg-gray-400 disabled:cursor-default disabled:bg-gray-500 disabled:opacity-60"
       :disabled="props.isActive"
-      @click="() => emit('search', false)"
+      @click="() => emit('search', undefined)"
     >
       Search
     </button>
     <button
+      v-for="currency in secondCurrencies"
+      :key="currency"
       class="mx-2 rounded bg-gray-500 px-1 text-white hover:bg-gray-400 disabled:cursor-default disabled:bg-gray-500 disabled:opacity-60"
       :disabled="props.isActive"
-      @click="() => emit('search', true)"
+      @click="() => emit('search', currency)"
     >
-      Search{{ poeVersion === "2" ? "E" : "C" }}
+      Search{{ currency === "exalted" ? "E" : "C" }}
     </button>
     <div v-if="props.showResultActions">
       <button
@@ -39,7 +41,7 @@
 </template>
 
 <script setup lang="ts">
-import { poeVersion } from "@/renderer/lib";
+import { secondCurrencies } from "@/renderer/lib";
 
 const props = defineProps<{
   isSearching: boolean;
@@ -48,7 +50,7 @@ const props = defineProps<{
   hasNextPage: boolean;
 }>();
 const emit = defineEmits<{
-  search: [onlyChaosOrExalted: boolean];
+  search: [currency: SecondaryCurrency | undefined];
   "fetch-more": [];
   "open-browser": [];
   "open-web-view": [];

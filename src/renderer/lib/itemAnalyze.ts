@@ -1,7 +1,7 @@
 import { countBy, isUndefined } from "lodash-es";
 import { match, P } from "ts-pattern";
 import IPC from "@/ipc";
-import { isPOE2, poeVersion, secondCurrency } from ".";
+import { isPOE2, poeVersion, secondCurrencies } from ".";
 import { APIitems, APImods, APIStatic } from "./APIdata";
 import { defaultItemParsed, NOT_MATCHED_ID, rarityOptions, typeTrans } from "./const";
 import { diffSignReg, getModMatchRegex, getStrReg, hasPossibilityReg, numberPatternWithNameGroup } from "./regex";
@@ -16,7 +16,7 @@ type ParseFun = (section: string[]) => ParseResult;
 function getDefaultItemParsed(config: Config) {
   const itemParsed = structuredClone(defaultItemParsed);
   if (config.searchExchangePrefer === "divine&(C or Ex)") {
-    itemParsed.searchExchange.have = ["divine", secondCurrency];
+    itemParsed.searchExchange.have = ["divine", ...secondCurrencies];
   } else {
     itemParsed.searchExchange.have = [config.searchExchangePrefer];
   }
