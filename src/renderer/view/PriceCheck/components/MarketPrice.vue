@@ -1,8 +1,8 @@
 <template>
   <div v-if="props.amount !== null" class="center gap-2px">
     <img :src="props.currencyImage" class="w-20px h-20px flex-shrink-0" />
-    <span v-if="props.amount < 1"> 1：{{ priceFormatter(1 / props.amount) }} </span>
-    <span v-else> {{ priceFormatter(props.amount) }}：1 </span>
+    <span v-if="props.amount < 1" :class="props.priceColor"> 1：{{ priceFormatter(1 / props.amount) }} </span>
+    <span v-else :class="props.priceColor"> {{ priceFormatter(props.amount) }}：1 </span>
     <img v-if="props.itemImage" :src="props.itemImage" class="h-7 w-7" />
     &nbsp;({{ getTimesAgo(props.timestamp) }})
   </div>
@@ -16,6 +16,7 @@ const props = defineProps<{
   itemImage: string;
   currencyImage: string;
   type: "divine" | "chaosOrEx";
+  priceColor?: "text-red-300" | "text-red-500" | "text-red-700" | "text-green-500";
 }>();
 const rtf = new Intl.RelativeTimeFormat("zh-TW", { numeric: "auto", style: "short" });
 

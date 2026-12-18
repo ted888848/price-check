@@ -61,7 +61,7 @@ app.on("ready", async () => {
 
   ipcMain.handle(IPC.RELOAD_APIDATA, async () => {
     try {
-      await getPOEApiData();
+      await getPOEApiData(true);
       return {
         status: true,
       };

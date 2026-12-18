@@ -149,7 +149,12 @@
       @open-browser="openBrowser"
       @open-web-view="openWebView"
     />
-    <MarketPriceSection :item="item" :league-select="props.leagueSelect" :divine-to-secondary-currencies="props.divineToSecondaryCurrencies" />
+    <MarketPriceSection
+      :item="item"
+      :league-select="props.leagueSelect"
+      :divine-to-secondary-currencies="props.divineToSecondaryCurrencies"
+      :chaos-to-exalted-rate="props.chaosToExaltedRate"
+    />
     <PriceResultTable
       :results="fetchResultSorted"
       :max-amount="maxAmount"
@@ -192,6 +197,7 @@ const props = defineProps<{
   itemProp: ParsedItem;
   leagueSelect: string;
   divineToSecondaryCurrencies: DivineCurrencyRates;
+  chaosToExaltedRate: number | null;
   parseError?: string | null;
   isOverflow: () => boolean;
   prevSearch?: boolean;
@@ -348,14 +354,16 @@ const fetchResultSorted = computed(() => {
         const aPrice = aCurrencyCount / aItemCount;
         const [bCurrencyCount, bItemCount] = (b.price as string).split("：").map(Number) as [number, number];
         const bPrice = bCurrencyCount / bItemCount;
-        const ca = toDivineAmount(aPrice, a.currency, props.divineToSecondaryCurrencies) ?? Number.POSITIVE_INFINITY;
-        const cb = toDivineAmount(bPrice, b.currency, props.divineToSecondaryCurrencies) ?? Number.POSITIVE_INFINITY;
+        const ca = toDivineAmount(aPrice, a.currency, props.divineToSecondaryCurrencies, props.chaosToExaltedRate) ?? Number.POSITIVE_INFINITY;
+        const cb = toDivineAmount(bPrice, b.currency, props.divineToSecondaryCurrencies, props.chaosToExaltedRate) ?? Number.POSITIVE_INFINITY;
         return ca - cb;
       });
     }
     return fetchResult.value.slice().sort((a, b) => {
-      const ca = toDivineAmount(a.price as number, a.currency, props.divineToSecondaryCurrencies) ?? Number.POSITIVE_INFINITY;
-      const cb = toDivineAmount(b.price as number, b.currency, props.divineToSecondaryCurrencies) ?? Number.POSITIVE_INFINITY;
+      const ca =
+        toDivineAmount(a.price as number, a.currency, props.divineToSecondaryCurrencies, props.chaosToExaltedRate) ?? Number.POSITIVE_INFINITY;
+      const cb =
+        toDivineAmount(b.price as number, b.currency, props.divineToSecondaryCurrencies, props.chaosToExaltedRate) ?? Number.POSITIVE_INFINITY;
       return ca - cb;
     });
   } else return fetchResult.value;

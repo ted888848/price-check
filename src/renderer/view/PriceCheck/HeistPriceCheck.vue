@@ -68,6 +68,7 @@ const props = defineProps<{
   itemProp: ParsedItem;
   leagueSelect: string;
   divineToSecondaryCurrencies: DivineCurrencyRates;
+  chaosToExaltedRate: number | null;
   parseError?: string | null;
   isOverflow: () => boolean;
 }>();
@@ -269,8 +270,10 @@ async function searchBtn(currency: SecondaryCurrency | undefined = undefined) {
 const fetchResultSorted = computed(() => {
   if (Object.keys(props.divineToSecondaryCurrencies).length > 0) {
     return fetchResult.value.slice().sort((a, b) => {
-      const ca = toDivineAmount(a.price as number, a.currency, props.divineToSecondaryCurrencies) ?? Number.POSITIVE_INFINITY;
-      const cb = toDivineAmount(b.price as number, b.currency, props.divineToSecondaryCurrencies) ?? Number.POSITIVE_INFINITY;
+      const ca =
+        toDivineAmount(a.price as number, a.currency, props.divineToSecondaryCurrencies, props.chaosToExaltedRate) ?? Number.POSITIVE_INFINITY;
+      const cb =
+        toDivineAmount(b.price as number, b.currency, props.divineToSecondaryCurrencies, props.chaosToExaltedRate) ?? Number.POSITIVE_INFINITY;
       return ca - cb;
     });
   } else return fetchResult.value;

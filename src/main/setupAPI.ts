@@ -2,7 +2,7 @@ import { app } from "electron"; //, shell
 import { match } from "ts-pattern";
 import { config } from "./config";
 import { GGCapi } from "./lib/api";
-import { setStore } from "./store";
+import { getStore, setStore } from "./store";
 
 function setupItemEntries(itemArray: APIItem["entries"], heistReward: HeistReward[]) {
   const itemBaseType: Item["entries"] = [];
@@ -285,36 +285,35 @@ async function getStatic(poeVersion: POEVersion = "1") {
 
 export async function get1APIdata() {
   const result = await Promise.allSettled([getLeagues(), getItems(), getStatic(), getStats() /*, getItemNameTranslation()*/]);
-  let error: any;
-  result.forEach((e) => {
-    if (e.status === "rejected") {
-      error = e.reason;
-    }
-  });
+  const error = result.find((entry) => entry.status === "rejected");
+  if (error?.status === "rejected") throw error.reason;
   setStore("APIVersion", app.getVersion(), "1");
-  if (error?.length) throw error;
 }
 
 export async function get2APIdata() {
   const result = await Promise.allSettled([getLeagues("2"), getItems("2"), getStatic("2"), getStats("2") /*, getItemNameTranslation('2')*/]);
-  let error: any;
-  result.forEach((e) => {
-    if (e.status === "rejected") {
-      error = e.reason;
-      console.error(error);
-    }
-  });
+  const error = result.find((entry) => entry.status === "rejected");
+  if (error?.status === "rejected") throw error.reason;
   setStore("APIVersion", app.getVersion(), "2");
-  if (error?.length) throw error;
 }
 
-export async function getPOEApiData() {
+function wasUpdatedToday(poeVersion: POEVersion) {
+  const lastUpdatedAt = getStore("APIDataLastUpdated", poeVersion);
+  if (typeof lastUpdatedAt !== "string") return false;
+  const lastUpdatedDate = new Date(lastUpdatedAt);
+  return !Number.isNaN(lastUpdatedDate.getTime()) && lastUpdatedDate.toDateString() === new Date().toDateString();
+}
+
+export async function getPOEApiData(force = false) {
+  if (!force && wasUpdatedToday(config.poeVersion)) return;
+
   try {
     if (config.poeVersion === "1") {
       await get1APIdata();
     } else if (config.poeVersion === "2") {
       await get2APIdata();
     }
+    setStore("APIDataLastUpdated", new Date().toISOString(), config.poeVersion);
   } catch (err: any) {
     throw new Error(err);
   }

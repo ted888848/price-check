@@ -21,9 +21,19 @@ export interface TMarketItemRate {
   divine?: TMarketQuoteRate;
 }
 
-export function toDivineAmount(amount: number, currency: string, rates: DivineCurrencyRates) {
+export function toDivineAmount(amount: number, currency: string, rates: DivineCurrencyRates, chaosToExaltedRate?: number | null) {
   if (currency === "divine") return amount;
   if (currency !== "chaos" && currency !== "exalted") return null;
+  if (
+    currency === "chaos" &&
+    typeof chaosToExaltedRate === "number" &&
+    Number.isFinite(chaosToExaltedRate) &&
+    chaosToExaltedRate > 0 &&
+    typeof rates.exalted === "number" &&
+    rates.exalted > 0
+  ) {
+    return (amount * chaosToExaltedRate) / rates.exalted;
+  }
   const rate = currency === "chaos" ? rates.chaos : rates.exalted;
   return typeof rate === "number" && rate > 0 ? amount / rate : null;
 }
