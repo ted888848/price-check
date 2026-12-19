@@ -464,13 +464,39 @@ class ItemAnalyzer {
   }
 
   private parseVeiledMod(veiledSection: { line: string; advance: string }[]) {
-    veiledSection.forEach(({ advance }) => {
-      const veiledMod = advance.match(/{ .綴 "(.+)" }/);
-      if (!veiledMod) return;
-      const matchMod = APImods.veiled?.entries.find((mod) => mod.text === veiledMod[1]);
-      if (!matchMod) return;
-      this.itemParsed.stats.push({ ...matchMod, type: "隱匿", disabled: false });
+    let desecrateCount = { prefix: 0, suffix: 0 };
+    let parsed = false;
+    veiledSection.forEach(({ advance, line }) => {
+      match(line)
+        .with(P.string.startsWith("隱匿"), () => {
+          const veiledMod = advance.match(/{ .綴 "(.+)" }/);
+          if (!veiledMod) return;
+          const matchMod = APImods.veiled?.entries.find((mod) => mod.text === veiledMod[1]);
+          if (!matchMod) return;
+          this.itemParsed.stats.push({ ...matchMod, type: "隱匿", disabled: false });
+          parsed = true;
+        })
+        .with(P.string.startsWith("褻瀆"), () => {
+          if (line.includes("前綴")) desecrateCount.prefix++;
+          else if (line.includes("後綴")) desecrateCount.suffix++;
+        });
     });
+    if (desecrateCount.prefix > 0)
+      this.itemParsed.stats.push({
+        id: "pseudo.pseudo_number_of_unrevealed_prefix_mods",
+        text: "未接露前綴數量",
+        value: { min: desecrateCount.prefix, max: desecrateCount.prefix },
+        disabled: !(this.itemParsed.rarity === "傳奇"),
+      });
+    if (desecrateCount.suffix > 0)
+      this.itemParsed.stats.push({
+        id: "pseudo.pseudo_number_of_unrevealed_suffix_mods",
+        text: "未接露後綴數量",
+        value: { min: desecrateCount.suffix, max: desecrateCount.suffix },
+        disabled: !(this.itemParsed.rarity === "傳奇"),
+      });
+    parsed = parsed || desecrateCount.prefix > 0 || desecrateCount.suffix > 0;
+    return parsed ? ParseResult.PARSE_SECTION_SUCC : ParseResult.PARSE_SECTION_SKIP;
   }
 
   private parseExplicitMod(section: string[]) {
@@ -513,7 +539,7 @@ class ItemAnalyzer {
           .with("fractured", () => fracturedSection.push(line))
           .with("mutated", () => mutatedSection.push(line))
           .otherwise(() => {
-            if (line === "隱匿前綴" || line === "隱匿後綴") {
+            if (line === "隱匿前綴" || line === "隱匿後綴" || line === "褻瀆前綴" || line === "褻瀆後綴") {
               veiledSection.push({ line, advance: tempAdvanceLine });
               return;
             }
@@ -529,7 +555,7 @@ class ItemAnalyzer {
     if (fracturedSection.length) parsed = this.parseMod(fracturedSection, "fractured") === ParseResult.PARSE_SECTION_SUCC || parsed;
     if (explicitSection.length) parsed = this.parseMod(explicitSection, "explicit") === ParseResult.PARSE_SECTION_SUCC || parsed;
     if (mutatedSection.length) parsed = this.parseMod(mutatedSection, "mutated") === ParseResult.PARSE_SECTION_SUCC || parsed;
-    if (veiledSection.length) this.parseVeiledMod(veiledSection);
+    if (veiledSection.length) parsed = this.parseVeiledMod(veiledSection) === ParseResult.PARSE_SECTION_SUCC || parsed;
 
     return parsed ? ParseResult.PARSE_SECTION_SUCC : ParseResult.PARSE_SECTION_SKIP;
   }
@@ -1063,10 +1089,7 @@ class ItemAnalyzer {
   }
 
   private parseJewel() {
-    if (this.itemParsed.baseType.endsWith("星團珠寶")) {
-      this.parseClusterJewel();
-      return;
-    }
+    if (this.itemParsed.baseType.endsWith("星團珠寶")) return this.parseClusterJewel();
     let enableAllStats = false;
     if (this.itemParsed.name && /^禁忌(血肉|烈焰)$/.test(this.itemParsed.name)) {
       enableAllStats = true;
