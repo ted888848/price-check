@@ -17,6 +17,10 @@ interface IPCEventMap {
       };
   getProxyPort: () => number;
   setSearchRegex: (regex: string) => void;
+  ocrResult: (results: OcrResult[], displayDurationMs: number) => void;
+  ocrError: (message: string, displayDurationMs: number) => void;
+  getOcrLanguageSupport: () => boolean;
+  installOcrLanguage: () => boolean;
 }
 export type Channel = keyof IPCEventMap;
 
@@ -35,5 +39,9 @@ export const channels = {
   RELOAD_APIDATA: "reloadAPIData",
   GET_PROXY_PORT: "getProxyPort",
   SET_SEARCH_REGEX: "setSearchRegex",
+  OCR_RESULT: "ocrResult",
+  OCR_ERROR: "ocrError",
+  GET_OCR_LANGUAGE_SUPPORT: "getOcrLanguageSupport",
+  INSTALL_OCR_LANGUAGE: "installOcrLanguage",
 } as const satisfies Record<string, Channel>;
 export default channels;

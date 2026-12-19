@@ -2,3 +2,7 @@
   font-family: system-ui, sans-serif;
   font-size: 14px;
 }
+
+body.ocr-region-selecting #app {
+  opacity: 0;
+}

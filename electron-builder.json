@@ -5,7 +5,22 @@
   "directories": {
     "output": "release/${version}"
   },
-  "files": ["dist-electron", "dist"],
+  "files": [
+    {
+      "from": "dist-electron",
+      "to": "dist-electron"
+    },
+    {
+      "from": "dist",
+      "to": "dist"
+    },
+    "src/main/ocr-server.ps1",
+    "package.json"
+  ],
+  "electronFuses": {
+    "enableEmbeddedAsarIntegrityValidation": true,
+    "onlyLoadAppFromAsar": true
+  },
   "artifactName": "${productName}${version}.${ext}",
   "copyright": "Copyright©2024 zhou",
   "publish": ["github"],

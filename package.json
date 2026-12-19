@@ -17,7 +17,6 @@
     "buildP": "env $(cat .env.local | xargs) pnpm run build -p always",
     "vuetsc": "vue-tsc -b --noEmit",
     "test": " vitest --run",
-    "ipc-type": "tsc ./src/ipc/index.ts --emitDeclarationOnly --declaration --outDir src/ipc",
     "type-check": "vue-tsc --noEmit",
     "fmt": "oxfmt",
     "lint": "oxlint"

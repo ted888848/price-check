@@ -22,6 +22,14 @@
       >
         Widget 設定
       </button>
+      <button
+        v-if="poeVersion === '2'"
+        :class="{ 'bg-slate-600 text-amber-600': currentSettingPage === 'SettingOcr' }"
+        class="p-2"
+        @click="() => (currentSettingPage = 'SettingOcr')"
+      >
+        POE2 OCR
+      </button>
     </div>
     <div class="pb-50px flex-1 overflow-auto bg-slate-600">
       <component :is="settingPage[currentSettingPage]" v-model:config="config" />
@@ -41,7 +49,9 @@
 <script setup lang="ts">
 import { onMounted, ref } from "vue";
 import IPC from "@/ipc";
+import { poeVersion } from "@/renderer/lib/index";
 import WidgetsSetting from "../../components/Widget/Settings/WidgetsSetting.vue";
+import SettingOcr from "./SettingOcr.vue";
 import SettingPriceCheck from "./SettingPriceCheck.vue";
 import SettingShortcut from "./SettingShortcut.vue";
 const config = ref<Config>();
@@ -60,6 +70,7 @@ function cancel() {
 const settingPage = {
   SettingPriceCheck: SettingPriceCheck,
   SettingShortcut: SettingShortcut,
+  SettingOcr: SettingOcr,
   WidgetsSetting: WidgetsSetting,
 };
 const currentSettingPage = ref<keyof typeof settingPage>("SettingPriceCheck");

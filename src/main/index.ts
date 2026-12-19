@@ -6,6 +6,7 @@ import { setupConfig } from "./config";
 import { createWindow } from "./overlayWindow";
 import { getPOEApiData } from "./setupAPI";
 import { setupShortcut } from "./shortcuts";
+import { getTraditionalChineseOcrSupport, installTraditionalChineseOcr, setupOcr } from "./ocr";
 import { setupTray } from "./tray";
 import "./proxyServer";
 const isDevelopment = process.env.NODE_ENV !== "production";
@@ -49,6 +50,9 @@ app.on("ready", async () => {
     session.defaultSession.clearCodeCaches({}).catch((err) => console.error(err));
   }
   setupConfig();
+  setupOcr();
+  ipcMain.handle(IPC.GET_OCR_LANGUAGE_SUPPORT, () => getTraditionalChineseOcrSupport());
+  ipcMain.handle(IPC.INSTALL_OCR_LANGUAGE, () => installTraditionalChineseOcr());
   setupTray();
   await checkForUpdate();
   try {

@@ -87,7 +87,6 @@ import MarketPrice from "./MarketPrice.vue";
 
 const props = defineProps<{
   item: ParsedItem;
-  leagueSelect: string;
   divineToSecondaryCurrencies: DivineCurrencyRates;
   chaosToExaltedRate: number | null;
 }>();
@@ -98,7 +97,7 @@ const itemImage = computed(() => {
   return image ? `${import.meta.env.VITE_POE_URL_BASE}${image}` : "";
 });
 const marketPrice = computed(() => {
-  return marketData.value ? getMarketPrice(props.item, marketData.value, props.leagueSelect) : null;
+  return marketData.value ? getMarketPrice(props.item, marketData.value) : null;
 });
 const marketPriceFormatter = new Intl.NumberFormat("zh-TW", { maximumFractionDigits: 2 }).format;
 type PriceColor = "text-red-300" | "text-red-500" | "text-red-700" | "text-green-500";

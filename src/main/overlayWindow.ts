@@ -8,6 +8,8 @@ import { config } from "./config";
 import { PoeWindow } from "./POEWindow";
 export let win: BrowserWindow;
 let isOverlayOpen: boolean;
+let ocrMouseRestoreTimer: NodeJS.Timeout | undefined;
+let ocrMousePassthrough = false;
 export async function createWindow() {
   win = new BrowserWindow({
     width: 800,
@@ -79,12 +81,61 @@ export function togglePriceCheck(clip: string | null = null, prev: boolean = fal
   forceOverlay();
 }
 export function forceOverlay() {
+  clearOcrMouseRestoreTimer();
+  ocrMousePassthrough = false;
+  win.setIgnoreMouseEvents(false);
   isOverlayOpen = true;
   PoeWindow.isActive = false;
   OverlayController.activateOverlay();
 }
 export function forcePOE() {
+  clearOcrMouseRestoreTimer();
+  ocrMousePassthrough = false;
+  win.setIgnoreMouseEvents(false);
   isOverlayOpen = false;
   PoeWindow.isActive = true;
   OverlayController.focusTarget();
+}
+
+export function showOcrResults(results: OcrResult[]) {
+  if (!win || win.isDestroyed()) return;
+  const displayDurationMs = getOcrDisplayDurationMs();
+  win.webContents.send(IPC.OCR_RESULT, results, displayDurationMs);
+  win.setIgnoreMouseEvents(true, { forward: true });
+  ocrMousePassthrough = true;
+  clearOcrMouseRestoreTimer();
+  ocrMouseRestoreTimer = setTimeout(() => {
+    ocrMouseRestoreTimer = undefined;
+    restoreOcrMouseEvents();
+  }, displayDurationMs + 500);
+}
+
+export function showOcrError(message: string) {
+  if (!win || win.isDestroyed()) return;
+  const displayDurationMs = getOcrDisplayDurationMs();
+  win.webContents.send(IPC.OCR_ERROR, message, displayDurationMs);
+  win.setIgnoreMouseEvents(true, { forward: true });
+  ocrMousePassthrough = true;
+  clearOcrMouseRestoreTimer();
+  ocrMouseRestoreTimer = setTimeout(() => {
+    ocrMouseRestoreTimer = undefined;
+    restoreOcrMouseEvents();
+  }, displayDurationMs + 500);
+}
+
+function getOcrDisplayDurationMs() {
+  const duration = config?.ocrDisplayDuration;
+  const seconds = typeof duration === "number" && Number.isFinite(duration) ? Math.min(60, Math.max(0.5, duration)) : 7.5;
+  return seconds * 1_000;
+}
+
+function restoreOcrMouseEvents() {
+  if (ocrMouseRestoreTimer || !ocrMousePassthrough || !isOverlayOpen || !win || win.isDestroyed()) return;
+  win.setIgnoreMouseEvents(false);
+  ocrMousePassthrough = false;
+}
+
+function clearOcrMouseRestoreTimer() {
+  if (ocrMouseRestoreTimer) clearTimeout(ocrMouseRestoreTimer);
+  ocrMouseRestoreTimer = undefined;
 }

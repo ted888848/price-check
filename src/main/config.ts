@@ -9,6 +9,14 @@ const defaultStore: Config = {
   POESESSID: "",
   searchTwoWeekOffline: false,
   priceCheckHotkey: "Ctrl+D",
+  ocrHotkey: "",
+  ocrDisplayDuration: 7.5,
+  ocrRegion: {
+    x: 45,
+    y: 145,
+    width: 509,
+    height: 550,
+  },
   settingHotkey: "Ctrl+F2",
   shortcuts: [
     {
@@ -51,6 +59,22 @@ const storeSchema: Schema<Config> = {
   },
   priceCheckHotkey: {
     type: "string",
+  },
+  ocrHotkey: {
+    type: "string",
+  },
+  ocrDisplayDuration: {
+    type: "number",
+  },
+  ocrRegion: {
+    type: ["object", "null"],
+    properties: {
+      displayId: { type: "string" },
+      x: { type: "number" },
+      y: { type: "number" },
+      width: { type: "number" },
+      height: { type: "number" },
+    },
   },
   settingHotkey: {
     type: "string",
@@ -120,17 +144,12 @@ export function setupConfig() {
     e.returnValue = config;
   });
   ipcMain.on(IPC.UPDATE_CONFIG, (_e, newConfigStr: string) => {
-    // const prevSetVersion = store.store.poeVersion
     try {
       const newConfig = JSON.parse(newConfigStr) as Partial<Config>;
       updateConfig(newConfig);
     } catch (e) {
       console.error(e);
     }
-    // if (prevSetVersion !== config.poeVersion) {
-    //   app.relaunch()
-    //   app.quit()
-    // }
   });
   setCookie();
 }
@@ -144,16 +163,6 @@ export function updateConfig(newConfig: Partial<Config>) {
 }
 function setCookie() {
   if (config.POESESSID) {
-    // session.defaultSession.cookies.set({
-    //   url: import.meta.env.VITE_POE_URL_BASE,
-    //   name: "POESESSID",
-    //   value: config.POESESSID,
-    //   path: "/",
-    //   httpOnly: true,
-    //   secure: true,
-    //   sameSite: "lax",
-    //   domain: "pathofexile.tw",
-    // });
     session.fromPartition("persist:poe-trade").cookies.set({
       url: import.meta.env.VITE_POE_URL_BASE,
       name: "POESESSID",

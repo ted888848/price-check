@@ -12,5 +12,5 @@
       "@/*": ["./src/*"]
     }
   },
-  "include": ["types.d.ts", "src/test/**/*", "src/renderer", "src/ipc"]
+  "include": ["types.d.ts", "src/test/**/*", "src/renderer", "src/ipc", "src/main/lib/ocrCoordinates.ts"]
 }

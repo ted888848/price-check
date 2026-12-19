@@ -3,7 +3,8 @@ import { uIOhook, UiohookKey } from "uiohook-napi";
 import IPC from "@/ipc";
 import { getClipboard, withTemporaryClipboardText } from "./clipboard";
 import { config } from "./config";
-import { toggleOverlay, togglePriceCheck } from "./overlayWindow";
+import { runOcr } from "./ocr";
+import { showOcrError, toggleOverlay, togglePriceCheck } from "./overlayWindow";
 import { PoeWindow } from "./POEWindow";
 export function setupShortcut() {
   if (PoeWindow.isActive) {
@@ -32,6 +33,15 @@ export function registerShortcut() {
   if (config.prevPriceCheckHotkey) {
     globalShortcut.register(config.prevPriceCheckHotkey, () => {
       togglePriceCheck(null, true);
+    });
+  }
+  const ocrRegion = config.ocrRegion;
+  if (config.poeVersion === "2" && ocrRegion && config.ocrHotkey) {
+    globalShortcut.register(config.ocrHotkey, () => {
+      runOcr(ocrRegion).catch((error: unknown) => {
+        console.error("[OCR]", error);
+        showOcrError(error instanceof Error ? error.message : String(error));
+      });
     });
   }
   config.shortcuts.forEach((shortcut) => {

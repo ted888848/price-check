@@ -1,6 +1,6 @@
 import { queryOptions } from "@tanstack/vue-query";
 import axios from "axios";
-import { poeVersion, type DivineCurrencyRates } from ".";
+import { leagueSelectRef, poeVersion, type DivineCurrencyRates } from ".";
 import { APIStatic } from "./APIdata";
 const baseUrl = `${import.meta.env.VITE_MARKET_API_URL}/currency-exchange${poeVersion === "2" ? "/poe2" : ""}`;
 let lastMarketData: TCurrencyMarket | null = null;
@@ -63,11 +63,12 @@ export const marketQueryOption = queryOptions({
   retry: 3,
 });
 
-export function getMarketPrice(itemParsed: ParsedItem, marketData: TCurrencyMarket, league: string) {
-  if (!marketData[league]) return null;
+export function getMarketPrice(itemParsed: Pick<ParsedItem, "itemID" | "baseType">, marketData: TCurrencyMarket) {
+  const marketDataLeague = marketData[leagueSelectRef.value];
+  if (!marketDataLeague) return null;
   const itemId = APIStatic.find((i) => i.id === itemParsed.itemID)?.id ?? "";
   if (!itemId && !itemParsed.baseType) return null;
-  const marketItem = marketData[league][itemParsed.baseType] ?? marketData[league][itemId];
+  const marketItem = marketDataLeague[itemParsed.baseType] ?? marketDataLeague[itemId];
   if (!marketItem) return null;
   return marketItem;
 }

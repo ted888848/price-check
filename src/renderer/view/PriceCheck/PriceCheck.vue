@@ -83,18 +83,18 @@
 </template>
 
 <script setup lang="ts">
-import { useQuery } from "@tanstack/vue-query";
 import { range } from "lodash-es";
 import { ref, computed, nextTick, onMounted } from "vue";
 import IPC from "@/ipc";
-import { leagueSelectRef, poeVersion, secondCurrencies, tradeUrl, type DivineCurrencyRates } from "@/renderer/lib";
-import { APIStatic, leagues, divineImage, getCurrencyImage } from "@/renderer/lib/APIdata";
+import { leagueSelectRef, poeVersion, secondCurrencies, tradeUrl, type DivineCurrencyRates, getInjectedPriceCheckRates } from "@/renderer/lib";
+import { leagues, divineImage, getCurrencyImage } from "@/renderer/lib/APIdata";
 import { itemAnalyze } from "@/renderer/lib/itemAnalyze";
 import { setLeagueSelect } from "@/renderer/lib/league";
-import { getMarketPrice, marketQueryOption } from "@/renderer/lib/market";
 import MySelect from "../../components/utility/MySelect.vue";
 import HeistPriceCheck from "./HeistPriceCheck.vue";
 import NormalPriceCheck from "./NormalPriceCheck.vue";
+const priceCheckRates = getInjectedPriceCheckRates();
+const { divineToSecondaryCurrencies, chaosToExaltedRate } = priceCheckRates;
 const isWebViewOpen = ref(false);
 const prevSearch = ref(false);
 const priceCheckPos = ref({
@@ -152,30 +152,6 @@ const currentPriceCheck = ref<PriceCheckTabs>(undefined);
 const item = ref<ParsedItem | null>(null);
 const parseError = ref<string | null>(null);
 
-const { data: marketData } = useQuery(marketQueryOption);
-
-const divineToSecondaryCurrencies = computed<DivineCurrencyRates>(() => {
-  if (!leagueSelect.value || !marketData.value) return {};
-  const divineMarketPrice = getMarketPrice({ itemID: "divine", baseType: "神聖石" } as ParsedItem, marketData.value, leagueSelect.value);
-  const rates: DivineCurrencyRates = {};
-  for (const currency of secondCurrencies) {
-    const rate = divineMarketPrice?.[currency]?.amount;
-    if (typeof rate === "number" && Number.isFinite(rate)) rates[currency] = Number(rate.toFixed(0));
-  }
-  return rates;
-});
-
-const chaosMarketPrice = computed(() => {
-  if (!leagueSelect.value || !marketData.value) return null;
-  const chaosBaseType = APIStatic.find((item) => item.id === "chaos")?.text ?? "";
-  return getMarketPrice({ itemID: "chaos", baseType: chaosBaseType } as ParsedItem, marketData.value, leagueSelect.value);
-});
-
-const chaosToExaltedRate = computed(() => {
-  if (poeVersion !== "2") return null;
-  const rate = chaosMarketPrice.value?.exalted?.amount;
-  return typeof rate === "number" && Number.isFinite(rate) && rate > 0 ? rate : null;
-});
 const secondaryCurrencyRateFormatter = new Intl.NumberFormat("zh-TW", { maximumFractionDigits: 2 }).format;
 
 const divineToSecondaryCurrencyDec = computed(() => {

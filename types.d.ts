@@ -227,6 +227,30 @@ interface ItemUniques {
 }
 type hotkeyType = "type-in-chat";
 type POEVersion = "1" | "2";
+interface OcrRegion {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+interface OcrResult {
+  name: string;
+  x: number;
+  y: number;
+}
+interface OcrResultWithPrice extends OcrResult {
+  price: {
+    divine?: number | null;
+    exalted?: number | null;
+    chaos?: number | null;
+    divineEquivalentInChaos?: number | null;
+    chaosEquivalentInDivine?: number | null;
+  };
+}
+interface OcrRecognizedLine {
+  text: string;
+  centerY: number;
+}
 
 interface TWidgetBase {
   id: string;
@@ -249,6 +273,9 @@ interface Config {
   POESESSID: string;
   searchTwoWeekOffline?: boolean;
   priceCheckHotkey: string;
+  ocrHotkey: string;
+  ocrRegion?: OcrRegion | null;
+  ocrDisplayDuration?: number;
   settingHotkey: string;
   shortcuts: {
     hotkey: string;

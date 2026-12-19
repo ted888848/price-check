@@ -151,7 +151,6 @@
     />
     <MarketPriceSection
       :item="item"
-      :league-select="props.leagueSelect"
       :divine-to-secondary-currencies="props.divineToSecondaryCurrencies"
       :chaos-to-exalted-rate="props.chaosToExaltedRate"
     />
