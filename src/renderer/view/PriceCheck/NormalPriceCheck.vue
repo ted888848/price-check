@@ -256,7 +256,7 @@ const currency2Img = computed(() => {
   }
 
   const image = APIStatic.find((ele) => ele.id === (searchResult.value as IExchangeResult).currency2)?.image;
-  return image ? `${import.meta.env.VITE_URL_BASE}${image}` : "";
+  return image ? `${import.meta.env.VITE_POE_URL_BASE}${image}` : "";
 });
 
 const {
@@ -321,7 +321,7 @@ const fetchResult = computed<IFetchResult[]>(() => {
             price: numPrice,
             currency,
             amount: countByFetchResult[key],
-            image: `${import.meta.env.VITE_URL_BASE}${currencyImageUrl.find((ele) => ele.id === currency)?.image}`,
+            image: `${import.meta.env.VITE_POE_URL_BASE}${currencyImageUrl.find((ele) => ele.id === currency)?.image}`,
           });
         }
       }
@@ -439,7 +439,7 @@ function openWebView() {
 function openBrowser() {
   window.open(
     encodeURI(
-      `${import.meta.env.VITE_URL_BASE}/${tradeUrl}/${searchResult.value.searchID.type}/${props.leagueSelect}/${searchResult.value.searchID.ID}`,
+      `${import.meta.env.VITE_POE_URL_BASE}/${tradeUrl}/${searchResult.value.searchID.type}/${props.leagueSelect}/${searchResult.value.searchID.ID}`,
     ),
   );
 }

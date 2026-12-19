@@ -4,7 +4,7 @@
     class="priceCheckRoot bg-opacity-25 absolute top-0 left-0 flex h-screen w-screen bg-gray-400"
     @click.self="closePriceCheck"
   >
-    <webview v-show="isWebViewOpen" v-if="enableWebView" ref="webViewRef" class="flex-1" :src="webViewSrc" />
+    <webview v-show="isWebViewOpen" v-if="enableWebView" ref="webViewRef" class="flex-1" :src="webViewSrc" partition="persist:poe-trade" />
     <div ref="priceCheckDiv" class="priceCheck flex h-full flex-col bg-gray-900" :style="priceCheckPos" :class="{ absolute: !isWebViewOpen }">
       <div class="grid max-h-9 grid-cols-[1fr_auto_1fr] items-center bg-gray-800">
         <div class="ml-1 justify-self-start">
@@ -114,7 +114,7 @@ function openWebView(extendUrl: string) {
   priceCheckPos.value.right = "0px";
   isWebViewOpen.value = true;
   nextTick(() => {
-    webViewSrc.value = encodeURI(`${import.meta.env.VITE_URL_BASE}/${tradeUrl}/${extendUrl}`);
+    webViewSrc.value = encodeURI(`${import.meta.env.VITE_POE_URL_BASE}/${tradeUrl}/${extendUrl}`);
   });
 }
 function closeWebView() {

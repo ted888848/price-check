@@ -32,12 +32,12 @@ export async function loadAPIData(poeVersion?: POEVersion) {
     currencyImageUrl = (results[5].status === "fulfilled" ? results[5].value : []) as Static[];
     itemNameTranslation = (results[6].status === "fulfilled" ? results[6].value : []) as ItemTranslation[];
   });
-  divineImage = import.meta.env.VITE_URL_BASE + currencyImageUrl?.find((ele) => ele.id === "divine")?.image;
-  chaosOrExImage = import.meta.env.VITE_URL_BASE + currencyImageUrl?.find((ele) => ele.id === secondCurrency)?.image;
+  divineImage = import.meta.env.VITE_POE_URL_BASE + currencyImageUrl?.find((ele) => ele.id === "divine")?.image;
+  chaosOrExImage = import.meta.env.VITE_POE_URL_BASE + currencyImageUrl?.find((ele) => ele.id === secondCurrency)?.image;
   loadLeagues();
 }
 
 export function getCurrencyImage(currency: string) {
   const image = currencyImageUrl.find((ele) => ele.id === currency)?.image;
-  return image ? `${import.meta.env.VITE_URL_BASE}${image}` : "";
+  return image ? `${import.meta.env.VITE_POE_URL_BASE}${image}` : "";
 }

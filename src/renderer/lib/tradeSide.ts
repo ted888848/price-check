@@ -598,7 +598,7 @@ export async function searchExchange(item: ParsedItem, league: string): Promise<
       price,
       currency,
       amount: tempResultCountBy[key],
-      image: `${import.meta.env.VITE_URL_BASE}${currencyImageUrl.find((ele) => ele.id === currency)?.image}`,
+      image: `${import.meta.env.VITE_POE_URL_BASE}${currencyImageUrl.find((ele) => ele.id === currency)?.image}`,
     });
   }
   if (exchangeResult.errData)

@@ -2,7 +2,7 @@ import axios from "axios";
 import { CreateAxiosDefaults } from "axios";
 import { config } from "@/main/config";
 
-const baseURL = `${import.meta.env.VITE_URL_BASE}/api/`;
+const baseURL = `${import.meta.env.VITE_POE_URL_BASE}/api/`;
 
 export const apiBaseConfig: CreateAxiosDefaults = {
   baseURL: baseURL,

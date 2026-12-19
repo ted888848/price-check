@@ -95,7 +95,7 @@ const props = defineProps<{
 const { data: marketData } = useQuery(marketQueryOption);
 const itemImage = computed(() => {
   const image = APIStatic.find((ele) => ele.id === props.item.itemID)?.image;
-  return image ? `${import.meta.env.VITE_URL_BASE}${image}` : "";
+  return image ? `${import.meta.env.VITE_POE_URL_BASE}${image}` : "";
 });
 const marketPrice = computed(() => {
   return marketData.value ? getMarketPrice(props.item, marketData.value, props.leagueSelect) : null;

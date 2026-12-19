@@ -1,5 +1,5 @@
 interface ImportMeta {
   readonly env: {
-    readonly VITE_URL_BASE: string;
+    readonly VITE_POE_URL_BASE: string;
   };
 }

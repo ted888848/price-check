@@ -144,8 +144,18 @@ export function updateConfig(newConfig: Partial<Config>) {
 }
 function setCookie() {
   if (config.POESESSID) {
-    session.defaultSession.cookies.set({
-      url: import.meta.env.VITE_URL_BASE,
+    // session.defaultSession.cookies.set({
+    //   url: import.meta.env.VITE_POE_URL_BASE,
+    //   name: "POESESSID",
+    //   value: config.POESESSID,
+    //   path: "/",
+    //   httpOnly: true,
+    //   secure: true,
+    //   sameSite: "lax",
+    //   domain: "pathofexile.tw",
+    // });
+    session.fromPartition("persist:poe-trade").cookies.set({
+      url: import.meta.env.VITE_POE_URL_BASE,
       name: "POESESSID",
       value: config.POESESSID,
       path: "/",

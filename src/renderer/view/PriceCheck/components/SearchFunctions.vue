@@ -32,6 +32,7 @@
       </button>
     </div>
     <button
+      v-if="config.POESESSID"
       class="mx-2 rounded bg-blue-800 px-4 text-white hover:bg-blue-700 disabled:cursor-default disabled:bg-blue-800 disabled:opacity-60"
       @click="emit('open-web-view')"
     >
@@ -41,6 +42,7 @@
 </template>
 
 <script setup lang="ts">
+import IPC from "@/ipc";
 import { secondCurrencies } from "@/renderer/lib";
 
 const props = defineProps<{
@@ -55,4 +57,5 @@ const emit = defineEmits<{
   "open-browser": [];
   "open-web-view": [];
 }>();
+const config = window.ipc.sendSync(IPC.GET_CONFIG);
 </script>
