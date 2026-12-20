@@ -49,12 +49,12 @@ jobs:
           PREV_TAG=$(git tag --sort=-version:refname | grep -E '^v' | sed -n '2p')
 
           if [ -z "$PREV_TAG" ]; then
-            RAW=$(git log "$CURRENT_TAG" --pretty=format:"%B" --invert-grep --grep='^chore:' --)
+            RAW=$(git log "$CURRENT_TAG" --pretty=format:"%B" --)
           else
-            RAW=$(git log "$PREV_TAG".."$CURRENT_TAG" --pretty=format:"%B" --invert-grep --grep='^chore:' --)
+            RAW=$(git log "$PREV_TAG".."$CURRENT_TAG" --pretty=format:"%B" --)
           fi
 
-          NOTES=$(echo "$RAW" | awk 'NF > 0 { print "- " $0 }')
+          NOTES=$(printf '%s\n' "$RAW" | awk '!/^[[:space:]]*chore:/ && NF > 0 { print "- " $0 }')
           echo "Release notes:"
           echo "$NOTES"
 

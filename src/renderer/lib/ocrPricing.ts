@@ -1,7 +1,7 @@
 import type { TMarketItemRate } from "./market";
 
 export function getOcrQuantity(text: string) {
-  const quantityMatch = text.match(/(\d+(?:,\d+)*)\s+[x×]\s*(.*)/i);
+  const quantityMatch = text.match(/(\d+(?:,\d+)*)\s*[x×]\s*(.*)/i);
   if (!quantityMatch || quantityMatch.index === undefined) return { name: text.trim(), quantity: 1 };
 
   const quantity = Number(quantityMatch[1].replace(/,/g, ""));

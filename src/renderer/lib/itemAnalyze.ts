@@ -139,6 +139,7 @@ class ItemAnalyzer {
     if (this.itemParsed.raritySearch.label === "傳奇" && this.itemParsed.name) this.itemParsed.autoSearch = true;
     if (this.itemParsed.baseType === "阿茲瓦特史記") this.parseTemple();
     if (this.itemParsed.baseType === "最後通牒雕刻") this.parseInscribed();
+    if (this.itemParsed.type.text === "碑牌" && this.itemParsed.itemLevel) this.itemParsed.itemLevel.search = false;
 
     return this.itemParsed;
   }

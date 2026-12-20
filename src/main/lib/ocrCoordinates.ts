@@ -4,6 +4,7 @@ const cjkGap = new RegExp(`(?<=[${CJK}])[ \\t]+(?=[${CJK}])`, "g");
 function cleanOcrLine(s: string): string {
   return s
     .replace(/ㄨ/g, "x") // 要乘號的話改成 '×'
+    .replace(/^[lI](?=\s*x\b)/i, "1")
     .replace(cjkGap, "") // 移除中文與中文之間的空格
     .replace(/\s\(\s/, "（")
     .replace(/\s\)\s?/, "）")

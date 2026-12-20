@@ -88,4 +88,7 @@ export const typeTrans = {
   萃取物: "tincture",
   臟器: "viscera",
   陷阱: "weapon.trap",
+  塔盾: "armour.towershield",
+  圓盾: "armour.targe",
+  紋章盾: "armour.crestshield",
 } as const;

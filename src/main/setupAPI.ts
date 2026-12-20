@@ -88,10 +88,7 @@ function setupAPIItems(itemsJson: APIItems) {
         APIitems[groupID] = {
           id: itemGroup.id,
           label: itemGroup.label,
-          entries: setupItemEntries(
-            itemGroup.entries.filter((ele) => ele.disc === "warfortheatlas"),
-            heistReward,
-          ),
+          entries: setupItemEntries(itemGroup.entries, heistReward),
         };
       })
       .with("card", "currency", () => {
