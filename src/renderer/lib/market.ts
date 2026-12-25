@@ -13,6 +13,8 @@ export interface TCurrencyMarket {
 export interface TMarketQuoteRate {
   amount: number | null;
   timestamp: number | null;
+  volume_traded: number | null;
+  quote_volume_traded: number | null;
 }
 
 export interface TMarketItemRate {

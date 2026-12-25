@@ -13,7 +13,7 @@ export function getStrReg(section: string[], type: string) {
     line = line
       .replace(numberPattern, "__NUMBER__")
       .replaceAll(/​/g, "")
-      .replace(/\(\.\.\.\)/, "")
+      .replace(/\((\.\.\.)?\)/, "")
       .replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
       .replace(" — 無法使用的值", "")
       .replace(" — 無法變動的值", "")

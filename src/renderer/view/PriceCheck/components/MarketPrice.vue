@@ -1,18 +1,18 @@
 <template>
-  <div v-if="props.amount !== null" class="center gap-2px">
+  <div v-if="marketQuoteRate.amount !== null" class="center gap-2px">
     <img :src="props.currencyImage" class="w-20px h-20px flex-shrink-0" />
-    <span v-if="props.amount < 1" :class="props.priceColor"> 1：{{ priceFormatter(1 / props.amount) }} </span>
-    <span v-else :class="props.priceColor"> {{ priceFormatter(props.amount) }}：1 </span>
+    <span v-if="marketQuoteRate.amount < 1" :class="props.priceColor"> 1：{{ priceFormatter(1 / marketQuoteRate.amount) }} </span>
+    <span v-else :class="props.priceColor"> {{ priceFormatter(marketQuoteRate.amount) }}：1 </span>
     <img v-if="props.itemImage" :src="props.itemImage" class="h-7 w-7" />
-    &nbsp;({{ getTimesAgo(props.timestamp) }})
+    &nbsp;({{ getTimesAgo(marketQuoteRate.timestamp)
+    }}<span class="text-sm" v-if="marketQuoteRate.volume_traded !== null">,{{ priceFormatter(marketQuoteRate.volume_traded) }}個</span>)
   </div>
 </template>
 <script setup lang="ts">
 import type { TMarketQuoteRate } from "@/renderer/lib/market";
 
 const props = defineProps<{
-  amount: TMarketQuoteRate["amount"];
-  timestamp: TMarketQuoteRate["timestamp"];
+  marketQuoteRate: TMarketQuoteRate;
   itemImage: string;
   currencyImage: string;
   type: "divine" | "chaosOrEx";

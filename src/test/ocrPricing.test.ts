@@ -13,9 +13,9 @@ describe("getOcrPrice", () => {
     expect(
       getOcrPrice(
         {
-          divine: { amount: 2, timestamp: null },
-          chaos: { amount: 100, timestamp: null },
-          exalted: { amount: 20, timestamp: null },
+          divine: { amount: 2, timestamp: null, volume_traded: null, quote_volume_traded: null },
+          chaos: { amount: 100, timestamp: null, volume_traded: null, quote_volume_traded: null },
+          exalted: { amount: 20, timestamp: null, volume_traded: null, quote_volume_traded: null },
         },
         3,
         150,

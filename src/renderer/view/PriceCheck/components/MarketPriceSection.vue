@@ -12,6 +12,7 @@
                 >深紅色</span
               >；同價顏色相同。
             </div>
+            <div>最多到24小時前，顯示資訊為該小時內的交易量與平均價格</div>
           </div>
         </template>
         <div class="i-material-symbols:info-outline size-4 cursor-help" />
@@ -19,8 +20,7 @@
     </div>
     <MarketPrice
       v-if="marketPrice.divine && marketPrice.divine.amount !== null"
-      :amount="marketPrice.divine.amount"
-      :timestamp="marketPrice.divine.timestamp"
+      :market-quote-rate="marketPrice.divine"
       :item-image="itemImage"
       :currency-image="divineImage"
       :price-color="marketPriceColors.divine"
@@ -28,8 +28,7 @@
     />
     <MarketPrice
       v-if="marketPrice.chaos && marketPrice.chaos.amount !== null"
-      :amount="marketPrice.chaos.amount"
-      :timestamp="marketPrice.chaos.timestamp"
+      :market-quote-rate="marketPrice.chaos"
       :item-image="itemImage"
       :currency-image="getCurrencyImage('chaos')"
       :price-color="marketPriceColors.chaos"
@@ -37,8 +36,7 @@
     />
     <MarketPrice
       v-if="marketPrice.exalted && marketPrice.exalted.amount !== null"
-      :amount="marketPrice.exalted.amount"
-      :timestamp="marketPrice.exalted.timestamp"
+      :market-quote-rate="marketPrice.exalted"
       :item-image="itemImage"
       :currency-image="getCurrencyImage('exalted')"
       :price-color="marketPriceColors.exalted"

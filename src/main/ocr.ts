@@ -3,6 +3,7 @@ import { readFileSync } from "fs";
 import { join } from "path";
 import { createInterface } from "readline";
 import { app, desktopCapturer, screen } from "electron";
+import { config } from "./config";
 import { compareOcrLines } from "./lib/ocrCoordinates";
 import { showOcrResults, win } from "./overlayWindow";
 
@@ -34,11 +35,10 @@ class OcrServer {
     const scriptPath = join(app.getAppPath(), "src", "main", "ocr-server.ps1");
     const encodedScript = readFileSync(scriptPath, "utf8");
     const encodedCommand = Buffer.from(encodedScript, "utf16le").toString("base64");
-    this.process = spawn(
-      "powershell.exe",
-      ["-NoProfile", "-NoLogo", "-NonInteractive", "-EncodedCommand", encodedCommand],
-      { windowsHide: true, env: { ...process.env, OCR_LANGUAGE: "zh-TW" } },
-    );
+    this.process = spawn("powershell.exe", ["-NoProfile", "-NoLogo", "-NonInteractive", "-EncodedCommand", encodedCommand], {
+      windowsHide: true,
+      env: { ...process.env, OCR_LANGUAGE: "zh-TW" },
+    });
 
     let resolveReady!: () => void;
     let rejectReady!: (error: Error) => void;
@@ -142,10 +142,10 @@ class OcrServer {
 let server: OcrServer | undefined;
 
 export function setupOcr() {
-  if (process.platform === "win32") {
-    server = new OcrServer();
-    app.once("will-quit", () => server?.close());
-  }
+  if (process.platform !== "win32") return;
+  if (config.poeVersion !== "2") return;
+  server = new OcrServer();
+  app.once("will-quit", () => server?.close());
 }
 
 export function getTraditionalChineseOcrSupport() {
